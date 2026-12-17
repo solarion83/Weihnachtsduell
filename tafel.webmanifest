@@ -1,0 +1,10 @@
+{
+  "name": "Tafel",
+  "short_name": "Tafel",
+  "start_url": "./tafel.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#000000",
+  "theme_color": "#000000"
+}

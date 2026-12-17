@@ -1,0 +1,9 @@
+{
+  "name": "Pult",
+  "short_name": "Pult",
+  "start_url": "./pult.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0b2e",
+  "theme_color": "#0a0b2e"
+}

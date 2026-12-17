@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Tafel">
+  <meta name="theme-color" content="#000000">
+  <link rel="manifest" href="tafel.webmanifest">
+  <title>Tafel · Verbindungstest</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/tafel.css">
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+  <script type="module" src="js/tafel-test.js"></script>
+</head>
+<body class="tafel">
+  <div id="stage">
+    <header class="t-head">
+      <div class="t-title">Verbindungstest · Tafel</div>
+      <div><span id="codeSmall" class="t-code-small"></span><span id="status" class="pill" data-state="starting">startet …</span></div>
+    </header>
+
+    <section id="pairing" class="pairing">
+      <div class="pairing-label">Raumcode</div>
+      <div id="code" class="code"></div>
+      <div class="pairing-hint">Öffne auf dem iPad das Pult und gib diesen Code ein.</div>
+      <div id="pairingDetail" class="pairing-detail"></div>
+      <button id="newCode" class="new-code" type="button">Neuen Code erzeugen</button>
+    </section>
+
+    <section id="board" class="board" hidden>
+      <div id="tiles" class="tiles"></div>
+      <div class="side">
+        <div id="strikes" class="strikes"></div>
+        <div class="counter">Zähler: <span id="counter">0</span></div>
+        <div id="msg" class="msg"></div>
+      </div>
+    </section>
+
+    <footer id="foot" class="t-foot"></footer>
+    <div id="bigX" class="bigx" aria-hidden="true">X</div>
+  </div>
+
+  <div id="startOverlay" class="overlay">
+    <button id="startBtn" class="start-btn" type="button">Tafel starten</button>
+    <p>Schaltet den Ton frei und hält den Bildschirm wach.</p>
+    <p id="loadError" hidden></p>
+  </div>
+</body>
+</html>
