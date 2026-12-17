@@ -156,13 +156,13 @@ Siegerbildschirm mit Endstand, Applaus und Konfetti.
 |---|---|
 | Do 17. / Fr 18.12. | ✅ **Technik-Test:** Tafel ↔ Pult über GitHub Pages zwischen iPhone und iPad; erster Test am TV per AirPlay |
 | bis So 20.12. | ✅ (17.12.) Hauptrunden spielbar (Pult, Tafel, Regeln, Rückgängig), Retro-Design Grundversion, Fragensatz 1 |
-| bis Mo 21.12. | Finale, Sounds und Soundboard, Fragensatz 2 und Reserve, Fragenübersicht zum Durchsehen; Buzzer-Testseite und -Modul vorbereitet |
+| bis Mo 21.12. | ✅ (18.12.) Finale · offen: Sounds und Soundboard, Fragensatz 2 und Reserve, Fragenübersicht zum Durchsehen; Buzzer-Testseite und -Modul vorbereitet |
 | Di 22.12. | **Buzzer-Test** am Laptop; bei Erfolg Feinschliff des Moduls |
 | Mi 23.12. | **Generalprobe** am echten TV, mit Laptop-Variante, falls die Buzzer funktionieren; Fehler beheben, Spielname festlegen |
 | Do 24.12. | Puffer |
 | **Fr 25.12.** | **Spiel 1** |
 
-**Später:** Editor für Fragen in der App.
+**Später:** siehe [BACKLOG.md](BACKLOG.md), u. a. Editor für Fragen, Sounds und Farbthemes sowie Intro- und Pausenmusik.
 
 ---
 

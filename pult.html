@@ -51,7 +51,7 @@
         </section>
 
         <section class="card">
-          <h2>Punkte</h2>
+          <h2 id="scoresTitle">Punkte</h2>
           <div id="scores" class="scores"></div>
         </section>
 
@@ -83,6 +83,11 @@
         <label>Team 1 (pink) <input id="team1" class="text-input" maxlength="24" placeholder="z. B. Die Plätzchenbäcker"></label>
         <label>Team 2 (blau) <input id="team2" class="text-input" maxlength="24" placeholder="z. B. Die Schneeflocken"></label>
         <label>Fragensatz <select id="setSelect" class="text-input"></select></label>
+        <div class="form-row">
+          <label>Finale Spieler 1 (s) <input id="time1" class="text-input" type="number" inputmode="numeric" min="5" max="120" value="15"></label>
+          <label>Spieler 2 (s) <input id="time2" class="text-input" type="number" inputmode="numeric" min="5" max="120" value="20"></label>
+          <label>Ziel (Punkte) <input id="target" class="text-input" type="number" inputmode="numeric" min="50" max="500" value="200"></label>
+        </div>
         <button class="btn gold big" type="submit">Neues Spiel starten</button>
       </form>
       <p id="setInfo" class="info" style="margin-top:12px"></p>

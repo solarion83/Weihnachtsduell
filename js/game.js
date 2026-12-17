@@ -13,10 +13,18 @@
  *   play:  Team mit Spielrecht rät, bis alles gefunden ist oder 3 X
  *   steal: das andere Team darf mit einer Antwort klauen
  *   done:  Topf ist vergeben, Rest kann aufgedeckt werden
+ *
+ * Finale (finale.phase), für das Siegerteam:
+ *   intro → answer (Spieler 1) → reveal → answer (Spieler 2) → reveal → done
+ *   answer: Spieler beantwortet 5 Fragen gegen die Uhr, die Tafel zeigt nichts
+ *   reveal: Antworten und Punkte Schritt für Schritt aufdecken
+ *   Erreichen beide zusammen das Ziel (200), ist das Finale gewonnen.
  */
 
 export const MULTIPLIERS = [1, 1, 1, 2, 3];
 export const MAX_STRIKES = 3;
+export const FINALE_DEFAULTS = { times: [15, 20], target: 200 };
+export const FINALE_QUESTIONS = 5;
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const other = (team) => 1 - team;
@@ -87,7 +95,7 @@ export function multiplierLabel(mult) {
 
 /* ---------- Neues Spiel ---------- */
 
-export function newGame({ set, teamNames, gameName }) {
+export function newGame({ set, teamNames, gameName, finale = FINALE_DEFAULTS }) {
   const rounds = Math.min(set.rounds.length, MULTIPLIERS.length);
   const s = {
     v: 1,
@@ -101,6 +109,8 @@ export function newGame({ set, teamNames, gameName }) {
     round: null,
     usedReserve: [],
     winner: null,
+    finaleSettings: { times: finale.times.slice(), target: finale.target },
+    finale: null,
     cue: null,
   };
   cue(s, 'fanfare');
@@ -153,6 +163,70 @@ function finishMain(s, ctx) {
   return true;
 }
 
+/* ---------- Finale: abgeleitete Werte ---------- */
+
+export function finalePoints(f, p, qi) {
+  const e = f.entries[p][qi];
+  return e && e.idx >= 0 ? f.qs[qi].answers[e.idx].points : 0;
+}
+
+/** Ist bei Spieler p die Antwort (kind 'text') bzw. die Punktzahl (kind 'pts') zu Frage qi aufgedeckt? */
+export function finaleShown(f, p, qi, kind) {
+  if (p < f.player) return true;
+  if (p > f.player) return false;
+  if (f.phase !== 'reveal' && f.phase !== 'done') return false;
+  return f.step > 2 * qi + (kind === 'pts' ? 1 : 0);
+}
+
+export function finaleSum(f) {
+  let sum = 0;
+  for (let p = 0; p < 2; p++) {
+    for (let qi = 0; qi < f.qs.length; qi++) {
+      if (finaleShown(f, p, qi, 'pts')) sum += finalePoints(f, p, qi);
+    }
+  }
+  return sum;
+}
+
+/** Summe aller gegebenen Antworten, auch der noch verdeckten (nur fürs Pult). */
+export function finaleTotal(f) {
+  let sum = 0;
+  for (let p = 0; p < 2; p++) for (let qi = 0; qi < f.qs.length; qi++) sum += finalePoints(f, p, qi);
+  return sum;
+}
+
+function nextOpenQuestion(f, from) {
+  const n = f.qs.length;
+  for (let k = 1; k <= n; k++) {
+    const qi = (from + k) % n;
+    if (!f.entries[f.player][qi]) return qi;
+  }
+  return -1;
+}
+
+function stopTimer(f, now) {
+  if (!f.timer.running) return;
+  f.timer.remaining = Math.max(0, f.timer.endsAt - now);
+  f.timer.running = false;
+  f.timer.endsAt = null;
+}
+
+function resetTimer(f) {
+  f.timer = { running: false, endsAt: null, remaining: f.times[f.player] * 1000 };
+}
+
+function recordFinaleAnswer(s, entry, now) {
+  const f = s.finale;
+  f.entries[f.player][f.cur] = entry;
+  const next = nextOpenQuestion(f, f.cur);
+  if (next === -1) {
+    stopTimer(f, now);
+  } else {
+    f.cur = next;
+  }
+  cue(s, null);
+}
+
 /* ---------- Aktionen ---------- */
 
 const ACTIONS = {
@@ -165,8 +239,9 @@ const ACTIONS = {
 
   /** Vom Titelbild zurück zur laufenden Runde. */
   resumeRound(s) {
-    if (!s.round || s.screen === 'round') return false;
-    s.screen = 'round';
+    const target = s.finale ? 'finale' : s.round ? 'round' : null;
+    if (!target || s.screen === target) return false;
+    s.screen = target;
     s.pause = false;
     cue(s, null);
   },
@@ -324,6 +399,169 @@ const ACTIONS = {
     s.pause = !s.pause;
     cue(s, null);
   },
+
+  /* ----- Finale ----- */
+
+  startFinale(s, _payload, { set }) {
+    if (s.screen !== 'result' || s.winner === null || s.finale) return false;
+    if (!set || !Array.isArray(set.finale) || set.finale.length < FINALE_QUESTIONS) return false;
+    const cfg = s.finaleSettings || FINALE_DEFAULTS;
+    const qs = set.finale.slice(0, FINALE_QUESTIONS).map(prepareQuestion);
+    s.finale = {
+      team: s.winner,
+      target: cfg.target,
+      times: cfg.times.slice(),
+      qs,
+      entries: [qs.map(() => null), qs.map(() => null)],
+      player: 0,
+      phase: 'intro',
+      cur: 0,
+      step: 0,
+      timer: null,
+      result: null,
+    };
+    resetTimer(s.finale);
+    s.screen = 'finale';
+    s.pause = false;
+    cue(s, 'fanfare');
+  },
+
+  finalePlayerReady(s) {
+    const f = s.finale;
+    if (!f || f.phase !== 'intro') return false;
+    f.phase = 'answer';
+    f.cur = 0;
+    resetTimer(f);
+    cue(s, 'swoosh');
+  },
+
+  timerStart(s, { now }) {
+    const f = s.finale;
+    if (!f || f.phase !== 'answer' || f.timer.running || f.timer.remaining <= 0) return false;
+    f.timer.running = true;
+    f.timer.endsAt = now + f.timer.remaining;
+    cue(s, 'select');
+  },
+
+  timerStop(s, { now }) {
+    const f = s.finale;
+    if (!f || !f.timer.running) return false;
+    stopTimer(f, now);
+    cue(s, null);
+  },
+
+  timerReset(s) {
+    const f = s.finale;
+    if (!f || f.phase !== 'answer') return false;
+    resetTimer(f);
+    cue(s, null);
+  },
+
+  timeUp(s) {
+    const f = s.finale;
+    if (!f || !f.timer.running) return false;
+    f.timer.running = false;
+    f.timer.endsAt = null;
+    f.timer.remaining = 0;
+    cue(s, 'timeup');
+  },
+
+  /** Antwort aus der Umfrageliste (i) oder „nicht dabei“ (i = -1). */
+  finaleAnswer(s, { i, now }) {
+    const f = s.finale;
+    if (!f || f.phase !== 'answer') return false;
+    const q = f.qs[f.cur];
+    if (i < -1 || i >= q.answers.length) return false;
+    // Spieler 2 wiederholt eine Antwort von Spieler 1
+    if (f.player === 1 && i >= 0) {
+      const first = f.entries[0][f.cur];
+      if (first && first.idx === i) {
+        cue(s, 'double', { banner: 'Doppelt!' });
+        return;
+      }
+    }
+    recordFinaleAnswer(s, { idx: i, text: '' }, now);
+  },
+
+  finaleDouble(s) {
+    const f = s.finale;
+    if (!f || f.phase !== 'answer' || f.player !== 1) return false;
+    cue(s, 'double', { banner: 'Doppelt!' });
+  },
+
+  /** Frage überspringen („weiter“), später zurückkommen. */
+  finaleSkip(s) {
+    const f = s.finale;
+    if (!f || f.phase !== 'answer') return false;
+    const next = nextOpenQuestion(f, f.cur);
+    if (next === -1 || next === f.cur) return false;
+    f.cur = next;
+    cue(s, null);
+  },
+
+  finaleSelect(s, { q }) {
+    const f = s.finale;
+    if (!f || f.phase !== 'answer' || q < 0 || q >= f.qs.length || q === f.cur) return false;
+    f.cur = q;
+    cue(s, null);
+  },
+
+  /** Freitext für eine Antwort, die nicht in der Umfrage vorkommt (für die Tafel). */
+  finaleText(s, { player, q, text }) {
+    const f = s.finale;
+    const e = f && f.entries[player] && f.entries[player][q];
+    if (!e || e.idx !== -1) return false;
+    e.text = String(text || '').slice(0, 30);
+    cue(s, null);
+  },
+
+  finaleStartReveal(s, { now }) {
+    const f = s.finale;
+    if (!f || f.phase !== 'answer') return false;
+    stopTimer(f, now);
+    f.phase = 'reveal';
+    f.step = 0;
+    cue(s, 'swoosh');
+  },
+
+  finaleReveal(s) {
+    const f = s.finale;
+    if (!f || f.phase !== 'reveal' || f.step >= 2 * f.qs.length) return false;
+    f.step += 1;
+    if (f.step % 2 === 1) {
+      cue(s, 'rest');
+      return;
+    }
+    const qi = f.step / 2 - 1;
+    const pts = finalePoints(f, f.player, qi);
+    const sounds = [[pts > 0 ? 'ding' : 'zero', 0]];
+    const lastStep = f.step === 2 * f.qs.length;
+    const sum = finaleSum(f);
+    if (lastStep && (f.player === 1 || sum >= f.target)) {
+      f.phase = 'done';
+      f.result = sum >= f.target ? 'win' : 'lose';
+      if (f.result === 'win') {
+        sounds.push(['fanfare', 900]);
+        cue(s, sounds, { banner: `${sum} Punkte – geschafft!`, bannerDelay: 900, confetti: true });
+      } else {
+        sounds.push(['rest', 900]);
+        cue(s, sounds, { banner: `${sum} Punkte – knapp vorbei!`, bannerDelay: 900 });
+      }
+      return;
+    }
+    cue(s, sounds);
+  },
+
+  finaleNextPlayer(s) {
+    const f = s.finale;
+    if (!f || f.phase !== 'reveal' || f.player !== 0 || f.step < 2 * f.qs.length) return false;
+    f.player = 1;
+    f.phase = 'answer';
+    f.cur = 0;
+    f.step = 0;
+    resetTimer(f);
+    cue(s, 'swoosh');
+  },
 };
 
 /** Führt eine Aktion aus. Gibt den neuen Zustand zurück oder null, wenn sie nicht erlaubt ist. */
@@ -379,5 +617,32 @@ export function boardView(s) {
     };
   }
   if (s.screen === 'result') view.winner = s.winner;
+  const f = s.finale;
+  if (s.screen === 'finale' && f) {
+    const t = f.timer;
+    view.finale = {
+      team: s.teams[f.team].name,
+      teamIndex: f.team,
+      target: f.target,
+      phase: f.phase,
+      player: f.player,
+      result: f.result,
+      sum: finaleSum(f),
+      timer: {
+        running: t.running,
+        remaining: t.running ? Math.max(0, t.endsAt - Date.now()) : t.remaining,
+        total: f.times[f.player] * 1000,
+      },
+      rows: f.qs.map((q, qi) => [0, 1].map((p) => {
+        // Während Spieler 2 antwortet, sind die Antworten von Spieler 1 abgedeckt
+        if (p === 0 && f.player === 1 && f.phase === 'answer') return { covered: true };
+        if (!finaleShown(f, p, qi, 'text')) return null;
+        const e = f.entries[p][qi];
+        const text = e ? (e.idx >= 0 ? q.answers[e.idx].text : e.text) : '';
+        const pts = finaleShown(f, p, qi, 'pts') ? finalePoints(f, p, qi) : null;
+        return { text, points: pts };
+      })),
+    };
+  }
   return view;
 }

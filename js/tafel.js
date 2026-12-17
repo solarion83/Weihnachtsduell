@@ -209,6 +209,8 @@ function render(v, replay) {
   renderTitle(v);
   if (v.screen === 'round' && v.round) renderRound(v, instant);
   if (v.screen === 'result') renderResult(v, instant);
+  if (v.screen === 'finale' && v.finale) renderFinale(v, instant);
+  else setFinaleTimer(null);
 
   if (instant) requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('instant')));
 
@@ -362,6 +364,91 @@ function renderResult(v, instant) {
     : tie ? `Stechen gewonnen! Ab ins Finale: ${v.teams[w].name}`
       : `Ab ins Finale: ${v.teams[w].name}!`);
 }
+
+/* ---------- Finale ---------- */
+
+let fRowsBuilt = false;
+const fTimer = { running: false, deadline: 0, remaining: 0, lastSec: null };
+
+function buildFinaleRows() {
+  let html = '';
+  for (let qi = 0; qi < 5; qi++) {
+    for (let p = 0; p < 2; p++) {
+      html += `<div class="f-cell" data-q="${qi}" data-p="${p}"><span class="f-ans"></span><span class="f-pts"></span></div>`;
+    }
+  }
+  $('fRows').innerHTML = html;
+  fRowsBuilt = true;
+}
+
+function renderFinale(v, instant) {
+  const f = v.finale;
+  if (!fRowsBuilt) buildFinaleRows();
+  $('finale').style.setProperty('--team-color', f.teamIndex === 1 ? 'var(--cyan)' : 'var(--pink)');
+
+  for (const id of ['fTeam', 'fIntroTeam']) {
+    const el = $(id);
+    if (el.textContent !== f.team) {
+      el.textContent = f.team;
+      fitWidth(el, id === 'fTeam' ? 46 : 90, 30);
+    }
+  }
+  setText($('fIntroGoal'), `Ziel: ${f.target} Punkte`);
+  $('finale').classList.toggle('intro-on', f.phase === 'intro');
+
+  f.rows.forEach((row, qi) => row.forEach((cell, p) => {
+    const el = $('fRows').querySelector(`.f-cell[data-q="${qi}"][data-p="${p}"]`);
+    const shown = !!(cell && !cell.covered);
+    el.classList.toggle('covered', !!(cell && cell.covered));
+    el.classList.toggle('shown', shown);
+    el.classList.toggle('zero', shown && cell.points === 0);
+    const ans = el.querySelector('.f-ans');
+    const text = shown ? (cell.text || '—') : '';
+    if (ans.textContent !== text) {
+      ans.textContent = text;
+      if (text) fitText(ans, 56, 32);
+    }
+    setText(el.querySelector('.f-pts'), shown && cell.points !== null ? String(cell.points) : '');
+  }));
+
+  animateNumber($('fSum'), f.sum, instant);
+  const goal = $('fGoal');
+  goal.classList.toggle('win', f.result === 'win');
+  goal.classList.toggle('lose', f.result === 'lose');
+  setText(goal, f.result === 'win' ? 'Geschafft!' : f.result === 'lose' ? `Ziel ${f.target} knapp verfehlt` : `Ziel ${f.target}`);
+
+  $('fTimer').classList.toggle('off', f.phase !== 'answer');
+  setFinaleTimer(f.phase === 'answer' ? f.timer : null);
+}
+
+/** Countdown läuft auf der Tafel selbst weiter; das Pult schickt nur Start, Stopp und Restzeit. */
+function setFinaleTimer(t) {
+  if (!t) {
+    fTimer.running = false;
+    return;
+  }
+  fTimer.running = t.running;
+  if (t.running) fTimer.deadline = performance.now() + t.remaining;
+  else fTimer.remaining = t.remaining;
+  drawTimer();
+}
+
+function drawTimer() {
+  const ms = fTimer.running ? Math.max(0, fTimer.deadline - performance.now()) : fTimer.remaining;
+  const sec = Math.ceil(ms / 1000);
+  const el = $('fTimer');
+  if (sec !== fTimer.lastSec) {
+    $('fTime').textContent = String(sec);
+    // Ticken bei jeder neuen Sekunde, die letzten fünf lauter
+    if (fTimer.running && fTimer.lastSec !== null && sec > 0 && stage.dataset.screen === 'finale') {
+      play('tick', sec <= 5);
+    }
+    fTimer.lastSec = sec;
+  }
+  el.classList.toggle('running', fTimer.running && sec > 0);
+  el.classList.toggle('urgent', fTimer.running && sec <= 5);
+}
+setInterval(drawTimer, 100);
 
 /* ---------- Effekte ---------- */
 

@@ -7,7 +7,8 @@ import { keepScreenOn } from './device.js';
 import { VERSION } from './version.js';
 import {
   apply, can, newGame, boardView, newCueId, pot, roundCount, isLastRound,
-  multiplierLabel, reserveLeft, MAX_STRIKES,
+  multiplierLabel, reserveLeft, MAX_STRIKES, FINALE_DEFAULTS,
+  finaleSum, finaleTotal, finalePoints, finaleShown,
 } from './game.js';
 
 const SETS = [
@@ -112,7 +113,7 @@ function act(type, payload = {}) {
   if (key === lastAct.key && now - lastAct.at < 450) return;
   lastAct = { key, at: now };
 
-  const next = apply(state, type, payload, ctx());
+  const next = apply(state, type, { ...payload, now }, ctx());
   if (!next) return;
   undoStack.push(state);
   if (undoStack.length > UNDO_LIMIT) undoStack.shift();
@@ -230,13 +231,28 @@ function render() {
   $('brandName').textContent = state.gameName;
   document.title = `${state.gameName} · Pult`;
 
+  if (state.screen === 'finale' && state.finale) {
+    renderFinale(state.finale);
+    renderExtras(null);
+    hideEmptyActions();
+    renderFoot();
+    return;
+  }
+  $('scoresTitle').textContent = 'Punkte';
+
   const r = state.screen === 'round' ? state.round : null;
   renderQuestion(r);
   renderAnswers(r);
   renderActions(r);
   renderScores(r);
   renderExtras(r);
+  hideEmptyActions();
   renderFoot();
+}
+
+/** Leeren Bedienkasten ausblenden (z. B. am Spielende). */
+function hideEmptyActions() {
+  $('actions').closest('.card').hidden = !$('help').textContent.trim() && !$('actions').innerHTML.trim();
 }
 
 function renderQuestion(r) {
@@ -246,8 +262,8 @@ function renderQuestion(r) {
     chip.textContent = 'Titelbild';
     chip.dataset.phase = 'intro';
     $('qText').textContent = 'Auf der Tafel läuft das Titelbild.';
-    $('qHint').textContent = state.round
-      ? 'Mit „Zurück zur Runde“ geht es weiter, wo du warst.'
+    $('qHint').textContent = state.finale || state.round
+      ? 'Mit „Zurück zum Spiel“ geht es weiter, wo du warst.'
       : 'Begrüße alle, stell die Teams vor und erkläre kurz die Regeln.';
     return;
   }
@@ -257,7 +273,7 @@ function renderQuestion(r) {
     chip.textContent = 'Endstand';
     chip.dataset.phase = 'done';
     $('qText').textContent = w === null ? '' : `Ab ins Finale: ${state.teams[w].name}!`;
-    $('qHint').textContent = 'Das Finale kommt im nächsten Schritt dazu.';
+    $('qHint').textContent = 'Das Siegerteam wählt zwei Spieler. Spieler 2 verlässt den Raum, dann geht es los.';
     return;
   }
   if (!r) return;
@@ -293,14 +309,16 @@ function renderActions(r) {
 
   if (state.screen === 'title') {
     help.textContent = '';
-    box.innerHTML = state.round
-      ? `<button class="btn gold big" data-act="resumeRound" type="button">Zurück zur Runde</button>`
+    box.innerHTML = state.finale || state.round
+      ? `<button class="btn gold big" data-act="resumeRound" type="button">Zurück zum Spiel</button>`
       : `<button class="btn gold big" data-act="startRound" data-index="0" type="button">Runde 1 starten</button>`;
     return;
   }
   if (state.screen === 'result') {
     help.textContent = `Endstand: ${T(0)} ${state.teams[0].score} – ${state.teams[1].score} ${T(1)}`;
-    box.innerHTML = '';
+    box.innerHTML = can(state, 'startFinale', {}, ctx())
+      ? '<button class="btn gold big" data-act="startFinale" type="button">Finale starten</button>'
+      : '<p class="info">Für diesen Fragensatz gibt es keine Finalfragen.</p>';
     return;
   }
   if (!r) return;
@@ -367,7 +385,8 @@ function renderExtras(r) {
   const swapOk = can(state, 'swapQuestion', {}, c);
   const awardOk = r && can(state, 'award', { team: 0 }, c);
   $('extras').innerHTML = `
-    <button class="btn" data-act="swapQuestion" type="button" ${swapOk ? '' : 'disabled'}>Frage tauschen (${left} übrig)</button>
+    ${state.screen === 'finale' ? ''
+      : `<button class="btn" data-act="swapQuestion" type="button" ${swapOk ? '' : 'disabled'}>Frage tauschen (${left} übrig)</button>`}
     <button class="btn ${state.pause ? 'on' : ''}" data-act="togglePause" type="button">Tafel: Pause ${state.pause ? 'an' : 'aus'}</button>
     ${state.screen !== 'title'
       ? '<button class="btn" data-act="showTitle" type="button">Titelbild zeigen</button>'
@@ -376,6 +395,141 @@ function renderExtras(r) {
       ${teamBtn('award', 0, 'Topf an %', 'outline')}
       ${teamBtn('award', 1, 'Topf an %', 'outline')}` : ''}`;
 }
+
+/* ---------- Finale am Pult ---------- */
+
+const FINALE_CHIP = { intro: ['Ansage', 'intro'], answer: ['', 'play'], reveal: ['Aufdecken', 'duel'], done: ['Ende', 'done'] };
+
+function entryLabel(f, p, qi) {
+  const e = f.entries[p][qi];
+  if (!e) return '<span class="none">–</span>';
+  if (e.idx >= 0) return `${esc(f.qs[qi].answers[e.idx].text)} <b>${finalePoints(f, p, qi)}</b>`;
+  return `<i>${e.text ? esc(e.text) : 'nicht dabei'}</i> <b>0</b>`;
+}
+
+function timerSeconds(f) {
+  const t = f.timer;
+  const ms = t.running ? Math.max(0, t.endsAt - Date.now()) : t.remaining;
+  return Math.ceil(ms / 1000);
+}
+
+function renderFinale(f) {
+  const team = state.teams[f.team].name;
+  const player = f.player + 1;
+  const q = f.qs[f.cur];
+  const chip = $('phaseChip');
+  const [chipText, chipPhase] = FINALE_CHIP[f.phase];
+  chip.textContent = chipText || `Spieler ${player}`;
+  chip.dataset.phase = chipPhase;
+  $('roundInfo').textContent = `Finale · ${team} · Spieler ${player}`;
+
+  const help = $('help');
+  const box = $('actions');
+  $('answersCard').hidden = f.phase !== 'answer';
+
+  if (f.phase === 'intro') {
+    $('qText').textContent = 'Finale! Spieler 1 bereit machen.';
+    $('qHint').textContent = `Spieler 2 verlässt den Raum. Spieler 1 hat ${f.times[0]} Sekunden für 5 Fragen, Spieler 2 danach ${f.times[1]} Sekunden. Ziel: ${f.target} Punkte.`;
+    help.textContent = '';
+    box.innerHTML = '<button class="btn gold big" data-act="finalePlayerReady" type="button">Spieler 1 bereit</button>';
+  }
+
+  if (f.phase === 'answer') {
+    $('qText').textContent = `Frage ${f.cur + 1}: ${q.question}`;
+    const first = f.player === 1 ? f.entries[0][f.cur] : null;
+    $('qHint').innerHTML = f.player === 1
+      ? `Spieler 1 hat gesagt: <b>${first ? (first.idx >= 0 ? esc(q.answers[first.idx].text) : esc(first.text || 'nicht dabei')) : '–'}</b>. Gleiche Antwort → „Doppelt“.`
+      : 'Antwort in der Liste antippen. Nicht in der Liste → „Nicht dabei“. Zögern → „Weiter“.';
+    const mine = f.entries[f.player][f.cur];
+    $('answers').innerHTML = q.answers.map((a, i) => {
+      const isMine = mine && mine.idx === i;
+      const isFirst = first && first.idx === i;
+      const alt = a.alt.length ? `<small>zählt auch: ${esc(a.alt.join(', '))}</small>` : '';
+      return `<li><button class="ans-btn ${isMine ? 'open' : ''} ${isFirst ? 'p1' : ''}" data-act="finaleAnswer" data-i="${i}" type="button">
+        <span class="rank">${i + 1}</span>
+        <span class="txt">${esc(a.text)}${isFirst ? ' <em>Spieler 1</em>' : ''}${alt}</span>
+        <span class="pts">${a.points}</span>
+      </button></li>`;
+    }).join('');
+
+    const t = f.timer;
+    help.textContent = '';
+    box.innerHTML = `
+      <div class="timer-row">
+        <div id="fpTime" class="timer-big ${t.running ? 'running' : ''}">${timerSeconds(f)}</div>
+        <div class="timer-btns">
+          ${t.running
+            ? '<button class="btn red" data-act="timerStop" type="button">■ Zeit stoppen</button>'
+            : `<button class="btn gold" data-act="timerStart" type="button" ${t.remaining > 0 ? '' : 'disabled'}>▶ Zeit starten</button>`}
+          <button class="btn ghost" data-act="timerReset" type="button">↺ Zeit neu</button>
+        </div>
+      </div>
+      <div class="pair">
+        <button class="btn" data-act="finaleAnswer" data-i="-1" type="button">Nicht dabei</button>
+        <button class="btn" data-act="finaleSkip" type="button">Weiter →</button>
+      </div>
+      ${f.player === 1 ? '<button class="btn red" data-act="finaleDouble" type="button">Doppelt!</button>' : ''}
+      <button class="btn outline-gold" data-act="finaleStartReveal" type="button">Antworten aufdecken →</button>`;
+  }
+
+  if (f.phase === 'reveal' || f.phase === 'done') {
+    const total = 2 * f.qs.length;
+    if (f.phase === 'reveal' && f.step < total) {
+      const qi = Math.floor(f.step / 2);
+      const what = f.step % 2 === 0 ? 'Antwort' : 'Punkte';
+      $('qText').textContent = `Spieler ${player} aufdecken`;
+      $('qHint').textContent = `Frage ${qi + 1}: ${f.qs[qi].question}`;
+      help.textContent = '';
+      box.innerHTML = `<button class="btn gold big" data-act="finaleReveal" type="button">${what} ${qi + 1} zeigen</button>`;
+    } else if (f.phase === 'reveal') {
+      const sum = finaleSum(f);
+      $('qText').textContent = `Spieler 1: ${sum} Punkte`;
+      $('qHint').textContent = `Spieler 2 braucht noch ${Math.max(0, f.target - sum)} Punkte. Hol Spieler 2 herein.`;
+      help.textContent = '';
+      box.innerHTML = '<button class="btn gold big" data-act="finaleNextPlayer" type="button">Spieler 2 holen</button>';
+    } else {
+      const sum = finaleSum(f);
+      $('qText').textContent = f.result === 'win' ? `Geschafft! ${sum} Punkte` : `Knapp vorbei: ${sum} Punkte`;
+      $('qHint').textContent = 'Das Spiel ist zu Ende. Ein neues Spiel startest du unter „Einstellungen“.';
+      help.textContent = '';
+      box.innerHTML = '';
+    }
+  }
+
+  // Übersicht aller Antworten
+  $('scoresTitle').textContent = 'Übersicht';
+  const canSelect = f.phase === 'answer';
+  const rows = f.qs.map((qq, qi) => {
+    const cells = [0, 1].map((p) => {
+      const e = f.entries[p][qi];
+      const edit = e && e.idx === -1
+        ? ` <button class="btn ghost small" data-act="finaleTextEdit" data-player="${p}" data-q="${qi}" type="button">✎</button>` : '';
+      const hidden = (f.phase === 'reveal' || f.phase === 'done') && p <= f.player && !finaleShown(f, p, qi, 'pts') ? ' pending' : '';
+      return `<td class="${hidden}">${p > f.player ? '' : entryLabel(f, p, qi)}${edit}</td>`;
+    }).join('');
+    const current = canSelect && qi === f.cur ? 'current' : '';
+    const sel = canSelect ? `data-act="finaleSelect" data-q="${qi}"` : '';
+    return `<tr class="${current}" ${sel}><th>${qi + 1}</th>${cells}</tr>`;
+  }).join('');
+  $('scores').innerHTML = `
+    <table class="ftable">
+      <thead><tr><th></th><th>Spieler 1</th><th>Spieler 2</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="pot-row">Auf der Tafel: <b>${finaleSum(f)}</b> · alle Antworten: ${finaleTotal(f)} · Ziel: ${f.target}</div>`;
+}
+
+/* Timer am Pult: Anzeige aktualisieren und Ablauf melden */
+setInterval(() => {
+  const f = state && state.screen === 'finale' && state.finale;
+  if (!f || f.phase !== 'answer') return;
+  const el = $('fpTime');
+  if (el) {
+    el.textContent = String(timerSeconds(f));
+    el.classList.toggle('urgent', f.timer.running && timerSeconds(f) <= 5);
+  }
+  if (f.timer.running && Date.now() >= f.timer.endsAt) act('timeUp');
+}, 200);
 
 function renderFoot() {
   $('foot').textContent = `Version ${VERSION} · gesendet: ${sent}`;
@@ -387,6 +541,13 @@ const CONFIRM = {
   swapQuestion: (r) => (r && r.open.some(Boolean)
     ? 'Es sind schon Antworten aufgedeckt. Trotzdem eine neue Frage nehmen?' : null),
   award: (_r, p) => `Topf von Hand an ${state.teams[p.team].name} geben?`,
+  finaleStartReveal: () => {
+    const f = state.finale;
+    const open = f.entries[f.player].some((e) => !e);
+    if (f.timer.running) return 'Die Zeit läuft noch. Trotzdem schon aufdecken?';
+    if (open && f.timer.remaining > 0) return 'Noch nicht alle Fragen beantwortet. Trotzdem aufdecken?';
+    return null;
+  },
 };
 
 document.addEventListener('click', (e) => {
@@ -397,6 +558,16 @@ document.addEventListener('click', (e) => {
   if (btn.dataset.team !== undefined) payload.team = Number(btn.dataset.team);
   if (btn.dataset.i !== undefined) payload.i = Number(btn.dataset.i);
   if (btn.dataset.index !== undefined) payload.index = Number(btn.dataset.index);
+  if (btn.dataset.q !== undefined) payload.q = Number(btn.dataset.q);
+  if (btn.dataset.player !== undefined) payload.player = Number(btn.dataset.player);
+
+  if (type === 'finaleTextEdit') {
+    const e = state.finale && state.finale.entries[payload.player][payload.q];
+    const text = prompt('Was hat der Spieler gesagt? (erscheint mit 0 Punkten auf der Tafel)', (e && e.text) || '');
+    if (text === null) return;
+    act('finaleText', { player: payload.player, q: payload.q, text: text.trim() });
+    return;
+  }
 
   if (type === 'editScore') {
     const t = state.teams[payload.team];
@@ -444,8 +615,16 @@ $('newGameForm').addEventListener('submit', (e) => {
   if (state && !confirm('Das laufende Spiel wird verworfen. Neues Spiel starten?')) return;
   const teamNames = [$('team1').value.trim() || 'Team Pink', $('team2').value.trim() || 'Team Blau'];
   const gameName = $('gameName').value.trim() || 'Weihnachtsduell';
-  localStorage.setItem('pult-setup', JSON.stringify({ gameName, teamNames }));
-  state = newGame({ set, teamNames, gameName });
+  const num = (id, fallback, min, max) => {
+    const n = Math.round(Number($(id).value));
+    return Number.isFinite(n) && n >= min && n <= max ? n : fallback;
+  };
+  const finale = {
+    times: [num('time1', FINALE_DEFAULTS.times[0], 5, 120), num('time2', FINALE_DEFAULTS.times[1], 5, 120)],
+    target: num('target', FINALE_DEFAULTS.target, 50, 500),
+  };
+  localStorage.setItem('pult-setup', JSON.stringify({ gameName, teamNames, finale }));
+  state = newGame({ set, teamNames, gameName, finale });
   undoStack = [];
   view = 'game';
   commit();
@@ -483,6 +662,11 @@ if (lastSetup) {
   $('gameName').value = lastSetup.gameName || 'Weihnachtsduell';
   $('team1').value = lastSetup.teamNames[0] || '';
   $('team2').value = lastSetup.teamNames[1] || '';
+  if (lastSetup.finale) {
+    $('time1').value = lastSetup.finale.times[0];
+    $('time2').value = lastSetup.finale.times[1];
+    $('target').value = lastSetup.finale.target;
+  }
 }
 
 render();

@@ -1,0 +1,15 @@
+# Backlog
+
+Ideen für spätere Ausbaustufen, nach dem ersten Spiel am 25.12.2026. Der Zeitplan bis dahin steht in [KONZEPT.md](KONZEPT.md).
+
+## Editor im Spiel
+
+- [ ] **Fragen bearbeiten** in der App: Frage, Spickzettel, Antworten, Punkte und „zählt auch“-Begriffe anlegen und ändern, ohne Claude.
+- [ ] **Eigene Sounds** im Editor: eigene Audiodateien hochladen und den Ereignissen zuordnen (Richtig, Falsch, Buzzer, Tusch, Soundboard usw.). Die eingebauten Töne bleiben als Standard.
+- [ ] **Farbthemes** im Editor: Farben für Hintergrund, Antwortfelder, Glühbirnen und die beiden Teams wählen, als fertige Themes und frei einstellbar.
+
+## Musik
+
+- [ ] **Intromusik** zum Titelbild.
+- [ ] **Pausenmusik** zum Pausenbild, leise im Hintergrund und am Pult an- und abschaltbar.
+- Hinweis: Nur eigene oder freie Musik (z. B. CC0), keine Titelmusik der TV-Sendung.

@@ -259,3 +259,51 @@ body.pult {
 .log time { color: var(--cyan); margin-right: 8px; }
 
 .foot { color: var(--muted); font-size: 13px; text-align: center; margin-top: 8px; }
+
+/* ---------- Finale ---------- */
+
+.form-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+.timer-row { display: flex; align-items: center; gap: 14px; }
+.timer-big {
+  flex: 0 0 auto;
+  min-width: 110px;
+  padding: 4px 14px;
+  border-radius: 16px;
+  border: 3px solid var(--cyan);
+  text-align: center;
+  font-size: 56px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.timer-big.running { box-shadow: 0 0 20px rgba(41, 227, 255, 0.5); }
+.timer-big.urgent { border-color: var(--red); color: var(--red); }
+.timer-btns { flex: 1; display: grid; gap: 8px; }
+
+.ans-btn.p1 { border-color: var(--red); border-style: solid; }
+.ans-btn em {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  vertical-align: middle;
+}
+
+.ftable { width: 100%; border-collapse: collapse; }
+.ftable th, .ftable td { padding: 8px 6px; text-align: left; border-bottom: 1px solid var(--bg-3); }
+.ftable thead th { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; }
+.ftable tbody th { width: 28px; color: var(--gold); }
+.ftable td b { color: var(--gold); margin-left: 4px; }
+.ftable td i { color: var(--muted); }
+.ftable td .none { color: var(--muted); }
+.ftable td.pending { opacity: 0.55; }
+.ftable tr[data-act] { cursor: pointer; }
+.ftable tr.current { background: color-mix(in srgb, var(--gold) 18%, transparent); }
+.ftable .btn.small { min-height: 30px; padding: 2px 8px; margin-left: 4px; }
+.btn.outline-gold { background: transparent; border: 2px solid var(--gold); color: var(--gold); margin-top: 6px; }

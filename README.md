@@ -2,7 +2,7 @@
 
 Eine Umfrage-Gameshow für die Familie: Die Tafel läuft auf dem TV, der Moderator steuert vom iPad. Das Konzept steht in [KONZEPT.md](KONZEPT.md).
 
-Aktueller Stand: **Hauptrunden spielbar** (5 Runden, Klauen, doppelte und dreifache Punkte, Stechen). Das Finale kommt als Nächstes.
+Aktueller Stand: **Hauptrunden und Finale spielbar** (5 Runden, Klauen, doppelte und dreifache Punkte, Stechen, Finale mit Timer). Als Nächstes: Soundboard, Fragensatz 2, Buzzer-Modul. Ideen für später stehen in [BACKLOG.md](BACKLOG.md).
 
 - Tafel: https://solarion83.github.io/Weihnachtsduell/tafel.html
 - Pult: https://solarion83.github.io/Weihnachtsduell/pult.html
@@ -32,6 +32,16 @@ Tipp: Über „Teilen → Zum Home-Bildschirm“ laufen Tafel und Pult ohne Safa
 6. **Rest aufdecken**, dann „Runde 2 starten“. Nach Runde 5 kommt der Endstand, bei Gleichstand ein Stechen mit einer Reservefrage.
 
 Immer möglich: **Rückgängig** (oben), Punkte „ändern“, Teamnamen antippen zum Umbenennen, „Frage tauschen“ (vor dem Spielrecht), „Tafel: Pause“, „Titelbild zeigen“, „Topf an …“ von Hand.
+
+## Finale am Pult
+
+1. Nach dem Endstand „Finale starten“. Die Tafel zeigt „Finale!“ mit dem Siegerteam. Spieler 2 verlässt den Raum.
+2. „Spieler 1 bereit“, Frage vorlesen, „Zeit starten“. Für jede Frage die passende Antwort antippen, sonst „Nicht dabei“. Bei Zögern „Weiter“, die Frage kommt am Ende noch einmal. Die Tafel zeigt währenddessen nur die Uhr.
+3. „Antworten aufdecken“, dann Schritt für Schritt „Antwort … zeigen“ und „Punkte … zeigen“. Mit ✎ in der Übersicht kannst du eintippen, was jemand gesagt hat, wenn die Antwort nicht in der Umfrage steht.
+4. „Spieler 2 holen“: Die Antworten von Spieler 1 sind auf der Tafel abgedeckt. Am Pult siehst du bei jeder Frage, was Spieler 1 gesagt hat. Dieselbe Antwort antippen oder „Doppelt!“ löst den Doppelt-Ton aus.
+5. Nach dem letzten Aufdecken: ab 200 Punkten „Geschafft!“ mit Konfetti, sonst „knapp vorbei“.
+
+Zeiten (15 s / 20 s) und Ziel (200) lassen sich beim Anlegen eines neuen Spiels ändern.
 
 Der Spielstand liegt auf dem iPad. Neuladen von Tafel oder Pult kostet nichts: Beide verbinden sich von selbst wieder.
 

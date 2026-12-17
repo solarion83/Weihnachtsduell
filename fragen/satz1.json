@@ -65,5 +65,71 @@
         { "text": "Schneeball", "points": 8, "alt": ["Schneebälle", "Schneekugel"] }
       ]
     }
+  ],
+  "finale": [
+    {
+      "id": "s1-f1",
+      "question": "Nenne eine Farbe, die man an Weihnachten überall sieht.",
+      "answers": [
+        { "text": "Rot", "points": 45, "alt": ["Weinrot", "Dunkelrot"] },
+        { "text": "Grün", "points": 23, "alt": ["Tannengrün", "Dunkelgrün"] },
+        { "text": "Gold", "points": 14, "alt": ["golden", "Gelb"] },
+        { "text": "Weiß", "points": 8, "alt": ["Schneeweiß"] },
+        { "text": "Silber", "points": 5, "alt": ["silbern", "Grau"] },
+        { "text": "Blau", "points": 2, "alt": ["Hellblau"] }
+      ]
+    },
+    {
+      "id": "s1-f2",
+      "question": "Nenne etwas, das man auf dem Weihnachtsmarkt isst.",
+      "answers": [
+        { "text": "Bratwurst", "points": 31, "alt": ["Würstchen", "Rostbratwurst", "Currywurst"] },
+        { "text": "Gebrannte Mandeln", "points": 22, "alt": ["Mandeln", "Nüsse"] },
+        { "text": "Crêpes", "points": 14, "alt": ["Crepes", "Waffeln"] },
+        { "text": "Reibekuchen", "points": 11, "alt": ["Kartoffelpuffer", "Reiberdatschi"] },
+        { "text": "Lebkuchen", "points": 8, "alt": ["Lebkuchenherz", "Printen"] },
+        { "text": "Schokofrüchte", "points": 6, "alt": ["Schokobanane", "Schokoerdbeeren"] },
+        { "text": "Langos", "points": 3, "alt": ["Flammkuchen"] }
+      ]
+    },
+    {
+      "id": "s1-f3",
+      "question": "Nenne ein Weihnachtslied.",
+      "answers": [
+        { "text": "Stille Nacht", "points": 34, "alt": ["Stille Nacht, heilige Nacht"] },
+        { "text": "O Tannenbaum", "points": 20, "alt": ["Oh Tannenbaum"] },
+        { "text": "Jingle Bells", "points": 16, "alt": [] },
+        { "text": "Last Christmas", "points": 10, "alt": [] },
+        { "text": "O du fröhliche", "points": 8, "alt": ["Oh du fröhliche"] },
+        { "text": "Kling, Glöckchen", "points": 5, "alt": ["Kling Glöckchen klingelingeling"] },
+        { "text": "Alle Jahre wieder", "points": 4, "alt": [] }
+      ]
+    },
+    {
+      "id": "s1-f4",
+      "question": "Nenne etwas, das der Weihnachtsmann immer dabeihat.",
+      "answers": [
+        { "text": "Sack", "points": 30, "alt": ["Geschenkesack", "Jutesack"] },
+        { "text": "Rentiere", "points": 22, "alt": ["Rudolph", "Rentier"] },
+        { "text": "Schlitten", "points": 18, "alt": [] },
+        { "text": "Geschenke", "points": 14, "alt": ["Päckchen", "Pakete"] },
+        { "text": "Rute", "points": 8, "alt": ["Stock", "Weidenrute"] },
+        { "text": "Glocke", "points": 4, "alt": ["Glöckchen", "Schelle"] },
+        { "text": "Goldenes Buch", "points": 3, "alt": ["Buch", "Liste", "Wunschzettel"] }
+      ]
+    },
+    {
+      "id": "s1-f5",
+      "question": "Nenne etwas, das nach Weihnachten riecht.",
+      "answers": [
+        { "text": "Plätzchen", "points": 30, "alt": ["Kekse", "Gebäck", "Lebkuchen"] },
+        { "text": "Zimt", "points": 22, "alt": ["Gewürze", "Nelken"] },
+        { "text": "Tannenbaum", "points": 18, "alt": ["Tanne", "Tannennadeln", "Tannengrün"] },
+        { "text": "Glühwein", "points": 10, "alt": ["Punsch"] },
+        { "text": "Orangen", "points": 8, "alt": ["Mandarinen", "Clementinen"] },
+        { "text": "Kerzen", "points": 5, "alt": ["Wachs", "Duftkerzen"] },
+        { "text": "Bratapfel", "points": 4, "alt": ["Äpfel"] }
+      ]
+    }
   ]
 }

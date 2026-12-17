@@ -188,10 +188,52 @@ function tusch() {
   }
 }
 
-const SOUNDS = { ding, wrong, fanfare, swoosh, buzz, select, rest, tusch };
+/** Uhr-Ticken im Finale; die letzten Sekunden etwas lauter und höher. */
+function tick(urgent = false) {
+  tone({ freq: urgent ? 1760 : 1320, type: 'square', peak: urgent ? 0.09 : 0.05, duration: 0.05, attack: 0.002 });
+}
 
-export function play(name) {
+/** Zeit abgelaufen: langer, lauter Buzzer. */
+function timeup() {
+  const t = ctx.currentTime;
+  const duration = 1.1;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.28, t + 0.02);
+  g.gain.setValueAtTime(0.28, t + duration - 0.1);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 2200;
+  for (const f of [220, 223, 330]) {
+    const osc = ctx.createOscillator();
+    osc.type = 'square';
+    osc.frequency.value = f;
+    osc.connect(lp);
+    osc.start(t);
+    osc.stop(t + duration);
+  }
+  lp.connect(g).connect(out);
+}
+
+/** Antwort mit null Punkten: kurzer tiefer Brummer. */
+function zero() {
+  tone({ freq: 110, type: 'sawtooth', peak: 0.22, duration: 0.45, attack: 0.01 });
+  tone({ freq: 116, type: 'sawtooth', peak: 0.18, duration: 0.45, attack: 0.01 });
+}
+
+/** Doppelte Antwort im Finale: zweimal kurz „döp döp“. */
+function double() {
+  for (const start of [0, 0.22]) {
+    tone({ freq: 392, type: 'square', peak: 0.16, duration: 0.16, start, attack: 0.005 });
+    tone({ freq: 311, type: 'square', peak: 0.12, duration: 0.16, start, attack: 0.005 });
+  }
+}
+
+const SOUNDS = { ding, wrong, fanfare, swoosh, buzz, select, rest, tusch, tick, timeup, zero, double };
+
+export function play(name, option) {
   if (!ready()) return;
   const fn = SOUNDS[name];
-  if (fn) fn();
+  if (fn) fn(option);
 }

@@ -1,1 +1,1 @@
-export const VERSION = '0.2 · Hauptrunden';
+export const VERSION = '0.3 · Finale';
