@@ -3,7 +3,7 @@
  * Sie kennt keine Lösungen, nur aufgedeckte Antworten.
  */
 import { createBoardLink, randomCode, isValidCode } from './sync.js';
-import { unlockAudio, audioState, play } from './sound.js';
+import { unlockAudio, audioState, play, SFX } from './sound.js';
 import { keepScreenOn, wakeLockActive, tryFullscreen, deviceLabel } from './device.js';
 import { VERSION } from './version.js';
 
@@ -146,6 +146,8 @@ function onMessage(msg) {
     received += 1;
     lastUpdate = Date.now();
     render(msg.state, !!msg.replay);
+  } else if (msg.type === 'sfx' && SFX.includes(msg.name)) {
+    play(msg.name);
   }
 }
 

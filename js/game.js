@@ -113,7 +113,7 @@ export function newGame({ set, teamNames, gameName, finale = FINALE_DEFAULTS }) 
     finale: null,
     cue: null,
   };
-  cue(s, 'fanfare');
+  cue(s, [['fanfare', 0], ['applauseBig', 350]]);
   return s;
 }
 
@@ -146,7 +146,7 @@ function award(s, team, { stolen = false, sounds, flash } = {}) {
   r.stolen = stolen;
   r.phase = 'done';
   const name = s.teams[team].name;
-  cue(s, sounds || [['ding', 0], ['tusch', 900]], {
+  cue(s, sounds || [['ding', 0], ['tusch', 900], ['applause', 1150]], {
     flash,
     banner: stolen ? `Geklaut! +${pts}` : `+${pts} für ${name}`,
     bannerDelay: 900,
@@ -159,7 +159,7 @@ function finishMain(s, ctx) {
   s.winner = a > b ? 0 : 1;
   s.screen = 'result';
   s.round = null;
-  cue(s, 'fanfare', { confetti: true });
+  cue(s, [['fanfare', 0], ['applauseBig', 300]], { confetti: true });
   return true;
 }
 
@@ -234,7 +234,7 @@ const ACTIONS = {
     if (s.screen === 'title') return false;
     s.screen = 'title';
     s.pause = false;
-    cue(s, 'fanfare');
+    cue(s, [['fanfare', 0], ['applause', 350]]);
   },
 
   /** Vom Titelbild zurück zur laufenden Runde. */
@@ -313,7 +313,7 @@ const ACTIONS = {
       }
     } else if (r.phase === 'steal') {
       // Falsch geklaut: der Topf geht an das ratende Team.
-      award(s, r.control, { sounds: [['wrong', 0], ['tusch', 1300]], flash: 1 });
+      award(s, r.control, { sounds: [['wrong', 0], ['tusch', 1300], ['applause', 1550]], flash: 1 });
       s.cue.bannerDelay = 1300;
     } else {
       return false;
@@ -368,7 +368,7 @@ const ACTIONS = {
     s.winner = team;
     s.screen = 'result';
     s.round = null;
-    cue(s, [['ding', 0], ['fanfare', 700]], { confetti: true });
+    cue(s, [['ding', 0], ['fanfare', 700], ['applauseBig', 1000]], { confetti: true });
   },
 
   /** Frage gegen eine Reservefrage tauschen, solange noch kein Team spielt. */
@@ -423,7 +423,7 @@ const ACTIONS = {
     resetTimer(s.finale);
     s.screen = 'finale';
     s.pause = false;
-    cue(s, 'fanfare');
+    cue(s, [['fanfare', 0], ['applause', 350]]);
   },
 
   finalePlayerReady(s) {
@@ -541,14 +541,15 @@ const ACTIONS = {
       f.phase = 'done';
       f.result = sum >= f.target ? 'win' : 'lose';
       if (f.result === 'win') {
-        sounds.push(['fanfare', 900]);
+        sounds.push(['fanfare', 900], ['applauseBig', 1150]);
         cue(s, sounds, { banner: `${sum} Punkte – geschafft!`, bannerDelay: 900, confetti: true });
       } else {
-        sounds.push(['rest', 900]);
+        sounds.push(['rest', 900], ['applausePolite', 1200]);
         cue(s, sounds, { banner: `${sum} Punkte – knapp vorbei!`, bannerDelay: 900 });
       }
       return;
     }
+    if (lastStep) sounds.push(['applauseShort', 700]); // Spieler 1 ist fertig
     cue(s, sounds);
   },
 

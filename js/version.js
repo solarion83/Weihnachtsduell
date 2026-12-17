@@ -1,1 +1,1 @@
-export const VERSION = '0.3 · Finale';
+export const VERSION = '0.3.1 · Applaus';

@@ -391,6 +391,8 @@ function renderExtras(r) {
     ${state.screen !== 'title'
       ? '<button class="btn" data-act="showTitle" type="button">Titelbild zeigen</button>'
       : ''}
+    <button class="btn" data-sfx="applause" type="button">👏 Applaus</button>
+    <button class="btn" data-sfx="applauseBig" type="button">👏 Großer Applaus</button>
     ${awardOk ? `
       ${teamBtn('award', 0, 'Topf an %', 'outline')}
       ${teamBtn('award', 1, 'Topf an %', 'outline')}` : ''}`;
@@ -550,7 +552,22 @@ const CONFIRM = {
   },
 };
 
+/** Klang direkt auf der Tafel abspielen, ohne Spielzug (nicht rückgängig zu machen, nicht nötig). */
+function sendSfx(name) {
+  if (link && link.send({ type: 'sfx', name })) {
+    sent += 1;
+    renderFoot();
+  } else {
+    log('Tafel nicht verbunden: Applaus nicht gesendet');
+  }
+}
+
 document.addEventListener('click', (e) => {
+  const sfx = e.target.closest('[data-sfx]');
+  if (sfx) {
+    sendSfx(sfx.dataset.sfx);
+    return;
+  }
   const btn = e.target.closest('[data-act]');
   if (!btn || btn.disabled) return;
   const type = btn.dataset.act;

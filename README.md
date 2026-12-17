@@ -31,7 +31,9 @@ Tipp: Über „Teilen → Zum Home-Bildschirm“ laufen Tafel und Pult ohne Safa
 5. **Klauen:** Richtige Antwort antippen → Topf geht an die Klauenden. „Falsch geklaut“ → Topf geht an das ratende Team.
 6. **Rest aufdecken**, dann „Runde 2 starten“. Nach Runde 5 kommt der Endstand, bei Gleichstand ein Stechen mit einer Reservefrage.
 
-Immer möglich: **Rückgängig** (oben), Punkte „ändern“, Teamnamen antippen zum Umbenennen, „Frage tauschen“ (vor dem Spielrecht), „Tafel: Pause“, „Titelbild zeigen“, „Topf an …“ von Hand.
+Immer möglich: **Rückgängig** (oben), Punkte „ändern“, Teamnamen antippen zum Umbenennen, „Frage tauschen“ (vor dem Spielrecht), „Tafel: Pause“, „Titelbild zeigen“, „Topf an …“ von Hand, „👏 Applaus“ und „👏 Großer Applaus“ (spielt nur den Ton, ohne Spielzug).
+
+Applaus kommt von selbst: beim Spielstart, wenn ein Team den Topf bekommt, beim Endstand, zum Finale, wenn Spieler 1 fertig aufgedeckt ist, und am Ende des Finales (bei „knapp vorbei“ etwas verhaltener).
 
 ## Finale am Pult
 
