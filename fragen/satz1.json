@@ -1,0 +1,69 @@
+{
+  "id": "satz1",
+  "title": "Spiel 1",
+  "rounds": [
+    {
+      "id": "s1-r1",
+      "question": "Nenne etwas, das man an den Weihnachtsbaum hängt.",
+      "hint": "Zum Aufwärmen. Wer „die Katze“ sagt, bekommt keine Punkte, aber einen strengen Blick.",
+      "answers": [
+        { "text": "Kugeln", "points": 32, "alt": ["Christbaumkugeln", "Weihnachtskugeln", "Glaskugeln"] },
+        { "text": "Lichterkette", "points": 21, "alt": ["Lichter", "Lämpchen", "elektrische Kerzen"] },
+        { "text": "Lametta", "points": 12, "alt": ["Glitzerfäden"] },
+        { "text": "Stern", "points": 10, "alt": ["Strohsterne", "Baumspitze", "Spitze"] },
+        { "text": "Engel", "points": 8, "alt": ["Weihnachtsengel", "Rauschgoldengel"] },
+        { "text": "Süßigkeiten", "points": 6, "alt": ["Schokolade", "Zuckerstangen", "Lebkuchen", "Schokokringel"] },
+        { "text": "Kerzen", "points": 5, "alt": ["Wachskerzen", "echte Kerzen"] }
+      ]
+    },
+    {
+      "id": "s1-r2",
+      "question": "Nenne etwas, das an Heiligabend gerne mal schiefgeht.",
+      "hint": "Hier darf jede Familie über sich selbst lachen. Ähnlichkeiten mit anwesenden Personen sind rein zufällig.",
+      "answers": [
+        { "text": "Essen brennt an", "points": 25, "alt": ["Gans verbrannt", "Braten misslungen", "Essen wird kalt"] },
+        { "text": "Streit", "points": 18, "alt": ["Familienstreit", "Zoff", "Diskussionen"] },
+        { "text": "Geschenk vergessen", "points": 15, "alt": ["kein Geschenk", "falsches Geschenk", "Umtausch"] },
+        { "text": "Lichterkette kaputt", "points": 13, "alt": ["Licht geht nicht", "Sicherung fliegt raus"] },
+        { "text": "Baum fällt um", "points": 9, "alt": ["Baum kippt", "Baum steht schief"] },
+        { "text": "Jemand kommt zu spät", "points": 8, "alt": ["Verspätung", "im Stau stehen"] }
+      ]
+    },
+    {
+      "id": "s1-r3",
+      "question": "Nenne etwas, das an Weihnachten auf den Tisch kommt.",
+      "hint": "Achtung, gleich knurren die Mägen. Wer schon satt ist, darf trotzdem mitraten.",
+      "answers": [
+        { "text": "Gans", "points": 28, "alt": ["Ente", "Weihnachtsgans", "Braten", "Geflügel"] },
+        { "text": "Plätzchen", "points": 22, "alt": ["Kekse", "Weihnachtsplätzchen"] },
+        { "text": "Würstchen & Kartoffelsalat", "points": 17, "alt": ["Würstchen", "Kartoffelsalat", "Wiener"] },
+        { "text": "Raclette", "points": 12, "alt": [] },
+        { "text": "Fondue", "points": 7, "alt": ["Käsefondue", "Fleischfondue"] },
+        { "text": "Rotkohl & Klöße", "points": 6, "alt": ["Rotkraut", "Blaukraut", "Knödel", "Klöße"] }
+      ]
+    },
+    {
+      "id": "s1-r4",
+      "question": "Nenne etwas, das der Weihnachtsmann nach Feierabend macht.",
+      "hint": "Doppelte Punkte! Der Weihnachtsmann hat schließlich auch mal frei. Fragt sich nur, was er dann tut.",
+      "answers": [
+        { "text": "Schlafen", "points": 34, "alt": ["ins Bett gehen", "Nickerchen", "pennen"] },
+        { "text": "Plätzchen essen", "points": 18, "alt": ["Milch trinken", "naschen", "essen"] },
+        { "text": "Füße hochlegen", "points": 14, "alt": ["ausruhen", "entspannen", "aufs Sofa legen"] },
+        { "text": "Rentiere füttern", "points": 12, "alt": ["Rentiere versorgen", "in den Stall gehen"] },
+        { "text": "Urlaub machen", "points": 10, "alt": ["an den Strand", "in die Sonne", "verreisen"] }
+      ]
+    },
+    {
+      "id": "s1-r5",
+      "question": "Nenne etwas, das man aus Schnee bauen kann.",
+      "hint": "Dreifache Punkte! Jetzt wird es eisig. Die Kinder sind hier klar im Vorteil.",
+      "answers": [
+        { "text": "Schneemann", "points": 52, "alt": ["Schneefrau", "Schneemänner"] },
+        { "text": "Iglu", "points": 21, "alt": ["Schneehütte", "Schneehöhle"] },
+        { "text": "Schneeburg", "points": 14, "alt": ["Festung", "Burg", "Schloss", "Mauer"] },
+        { "text": "Schneeball", "points": 8, "alt": ["Schneebälle", "Schneekugel"] }
+      ]
+    }
+  ]
+}

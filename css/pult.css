@@ -1,38 +1,61 @@
 /* Pult: für iPad (hoch und quer) und zur Not fürs Handy */
 
 body.pult {
-  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
     max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   font-size: 17px;
 }
 
+.pult .team-a { --team: var(--pink); }
+.pult .team-b { --team: var(--cyan); }
+
+/* ---------- Kopfzeile ---------- */
+
 .p-head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 16px;
+  margin: -14px -16px 14px;
+  padding: 10px 16px;
+  background: rgba(10, 11, 46, 0.92);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--bg-3);
 }
 .p-head h1 {
   margin: 0;
-  font-size: 22px;
+  font-size: 20px;
   color: var(--gold);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
 }
-.p-head .meta { display: flex; align-items: center; gap: 12px; }
+.p-head .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.p-head .btn { min-height: 44px; }
 .latency { color: var(--muted); font-variant-numeric: tabular-nums; }
+.warn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--red);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* ---------- Grundbausteine ---------- */
 
 .card {
   background: var(--bg-2);
   border: 1px solid var(--bg-3);
   border-radius: 16px;
   padding: 16px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 .card h2 {
   margin: 0 0 12px;
-  font-size: 15px;
+  font-size: 14px;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--muted);
@@ -40,35 +63,31 @@ body.pult {
 
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
-.code-input {
-  width: 7.5em;
-  padding: 10px 14px;
-  border-radius: 12px;
-  border: 2px solid var(--bg-3);
-  background: var(--bg);
-  font-size: 30px;
-  font-weight: 800;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
-  text-align: center;
-}
-.code-input:focus { outline: none; border-color: var(--gold); }
-
 .btn {
   min-height: 54px;
-  padding: 10px 18px;
+  padding: 10px 16px;
   border-radius: 12px;
   border: 0;
   background: var(--bg-3);
   font-weight: 700;
   touch-action: manipulation;
+  cursor: pointer;
 }
-.btn:active { transform: scale(0.97); filter: brightness(1.2); }
+.btn:active:not(:disabled) { transform: scale(0.97); filter: brightness(1.2); }
+.btn:disabled { opacity: 0.35; cursor: default; }
+.btn.big { min-height: 66px; font-size: 20px; width: 100%; }
+.btn.small { min-height: 38px; padding: 6px 12px; font-size: 14px; }
 .btn.gold { background: var(--gold); color: var(--bg); }
-.btn.red { background: var(--red); }
+.btn.red { background: var(--red); color: #fff; }
 .btn.cyan { background: var(--cyan); color: var(--bg); }
 .btn.ghost { background: transparent; border: 2px solid var(--bg-3); }
 .btn.on { background: var(--gold); color: var(--bg); }
+.btn.team-a, .btn.team-b {
+  background: color-mix(in srgb, var(--team) 25%, var(--bg-3));
+  border: 2px solid var(--team);
+}
+.btn.team-a.strong, .btn.team-b.strong { background: var(--team); color: var(--bg); }
+.btn.team-a.outline, .btn.team-b.outline { background: transparent; }
 
 .grid {
   display: grid;
@@ -76,19 +95,156 @@ body.pult {
   gap: 10px;
 }
 
-.text-input {
-  flex: 1 1 200px;
-  min-height: 54px;
-  padding: 10px 14px;
+.text-input, .code-input {
   border-radius: 12px;
   border: 2px solid var(--bg-3);
   background: var(--bg);
 }
-.text-input:focus { outline: none; border-color: var(--gold); }
+.text-input {
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 14px;
+  font-size: 18px;
+}
+.text-input:focus, .code-input:focus { outline: none; border-color: var(--gold); }
+.code-input {
+  width: 7.5em;
+  padding: 10px 14px;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.form { display: grid; gap: 12px; max-width: 560px; }
+.form label { display: grid; gap: 6px; color: var(--muted); font-weight: 600; font-size: 15px; }
 
 .info { color: var(--muted); line-height: 1.5; margin: 0; }
 .info b { color: var(--text); font-weight: 700; }
 
+/* ---------- Spielansicht ---------- */
+
+.layout { display: grid; gap: 14px; }
+/* Hochformat: Bedienknöpfe direkt unter die Frage, damit X und Spielrecht ohne Scrollen erreichbar sind */
+@media (max-width: 899px) {
+  .col-main, .col-side { display: contents; }
+  .layout .card { margin-bottom: 0; }
+  .q-card { order: 1; }
+  .actions-card { order: 2; }
+  #answersCard { order: 3; }
+  .col-side .card:not(.actions-card) { order: 4; }
+}
+@media (min-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); align-items: start; }
+  .col-side { position: sticky; top: 84px; }
+}
+.layout .card { margin-bottom: 14px; }
+
+.q-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.chip {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--bg-3);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.chip[data-phase="duel"] { background: var(--orange); color: var(--bg); }
+.chip[data-phase="play"] { background: var(--green); color: var(--bg); }
+.chip[data-phase="steal"] { background: var(--red); }
+.chip[data-phase="done"] { background: var(--gold); color: var(--bg); }
+
+.q-text { font-size: 26px; font-weight: 800; line-height: 1.25; }
+.q-hint { margin-top: 8px; color: var(--gold-2); font-style: italic; line-height: 1.4; }
+.q-hint:empty { display: none; }
+
+/* Antwortliste: Antippen deckt auf der Tafel auf */
+.answers { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ans-btn {
+  width: 100%;
+  min-height: 64px;
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px 8px 10px;
+  border-radius: 12px;
+  border: 2px solid var(--gold);
+  background: var(--bg-3);
+  text-align: left;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.ans-btn:active:not(:disabled) { transform: scale(0.98); filter: brightness(1.25); }
+.ans-btn .rank {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--bg);
+  font-weight: 800;
+}
+.ans-btn .txt { font-size: 21px; font-weight: 800; line-height: 1.2; }
+.ans-btn small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+.ans-btn .pts { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ans-btn:disabled { cursor: default; }
+.ans-btn.open { background: linear-gradient(180deg, var(--gold-2), var(--gold)); color: var(--bg); }
+.ans-btn.open small { color: rgba(10, 11, 46, 0.6); }
+.ans-btn.open .rank { background: var(--bg); color: var(--gold); }
+.ans-btn.rest { background: #8d90b8; color: var(--bg); border-color: #c9cbee; }
+.ans-btn.rest small { color: rgba(10, 11, 46, 0.6); }
+/* In der Ansage noch nicht antippbar, aber lesbar */
+.ans-btn:disabled:not(.open):not(.rest) { opacity: 0.75; border-style: dashed; }
+
+/* Aktionen */
+.help { margin: 0 0 12px; line-height: 1.45; color: var(--text); }
+.help:empty { display: none; }
+.actions { display: grid; gap: 10px; }
+.actions .label { color: var(--muted); font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pair .btn { min-height: 62px; font-size: 18px; overflow-wrap: anywhere; }
+
+/* Punkte */
+.scores { display: grid; gap: 8px; }
+.score-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--team);
+}
+.score-row.active { background: color-mix(in srgb, var(--team) 20%, transparent); }
+.score-row .name {
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+  color: var(--team);
+  font-weight: 800;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.score-row .score { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pot-row { color: var(--muted); padding: 4px 4px 0; }
+.pot-row b { color: var(--gold); font-size: 22px; }
+
+/* Protokoll */
 .log {
   margin: 0;
   padding: 0;

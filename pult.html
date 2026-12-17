@@ -9,56 +9,94 @@
   <meta name="apple-mobile-web-app-title" content="Pult">
   <meta name="theme-color" content="#0a0b2e">
   <link rel="manifest" href="pult.webmanifest">
-  <title>Pult · Verbindungstest</title>
+  <title>Pult</title>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/pult.css">
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
-  <script type="module" src="js/pult-test.js"></script>
+  <script type="module" src="js/pult.js"></script>
 </head>
 <body class="pult">
   <header class="p-head">
-    <h1>Pult · Verbindungstest</h1>
+    <h1><span id="brandName">Weihnachtsduell</span> · Pult</h1>
     <div class="meta">
+      <span id="tafelWarn" class="warn" hidden></span>
       <span id="latency" class="latency"></span>
       <span id="status" class="pill" data-state="offline">nicht verbunden</span>
+      <button id="undoBtn" class="btn ghost" type="button" disabled>↶ Rückgängig</button>
+      <button id="menuBtn" class="btn ghost" type="button">Einstellungen</button>
     </div>
   </header>
 
-  <section class="card">
-    <h2>Verbindung</h2>
-    <form id="codeForm" class="row" autocomplete="off">
-      <input id="codeInput" class="code-input" maxlength="4" placeholder="CODE"
-             autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text">
-      <button class="btn gold" type="submit">Verbinden</button>
-      <button id="reconnect" class="btn ghost" type="button">Neu verbinden</button>
-    </form>
-    <p id="boardInfo" class="info" style="margin-top:12px">Tafel: noch keine Daten</p>
-  </section>
+  <!-- Spiel -->
+  <main id="gameView" hidden>
+    <div class="layout">
+      <div class="col-main">
+        <section class="card q-card">
+          <div class="q-meta">
+            <span id="roundInfo"></span>
+            <span id="phaseChip" class="chip"></span>
+          </div>
+          <div id="qText" class="q-text"></div>
+          <div id="qHint" class="q-hint"></div>
+        </section>
+        <section id="answersCard" class="card">
+          <ol id="answers" class="answers"></ol>
+        </section>
+      </div>
 
-  <section class="card">
-    <h2>Tafel steuern</h2>
-    <div id="tileButtons" class="grid"></div>
-    <div class="grid" style="margin-top:10px">
-      <button id="strike" class="btn red" type="button">X Fehler</button>
-      <button id="clearStrikes" class="btn ghost" type="button">X zurücksetzen</button>
-      <button data-sound="ding" class="btn cyan" type="button">Ton: Ding</button>
-      <button data-sound="wrong" class="btn cyan" type="button">Ton: Fehler</button>
-      <button data-sound="fanfare" class="btn cyan" type="button">Ton: Fanfare</button>
-      <button id="plus" class="btn" type="button">Zähler +1</button>
-      <button id="burst" class="btn" type="button">20× schnell</button>
-      <button id="reset" class="btn ghost" type="button">Alles zurücksetzen</button>
+      <div class="col-side">
+        <section class="card actions-card">
+          <p id="help" class="help"></p>
+          <div id="actions" class="actions"></div>
+        </section>
+
+        <section class="card">
+          <h2>Punkte</h2>
+          <div id="scores" class="scores"></div>
+        </section>
+
+        <section class="card">
+          <h2>Extras</h2>
+          <div id="extras" class="grid"></div>
+        </section>
+      </div>
     </div>
-    <form id="textForm" class="row" style="margin-top:10px" autocomplete="off">
-      <input id="textInput" class="text-input" placeholder="Text für die Tafel">
-      <button class="btn gold" type="submit">Senden</button>
-    </form>
-  </section>
+  </main>
 
-  <section class="card">
-    <h2>Protokoll</h2>
-    <ol id="log" class="log"></ol>
-  </section>
+  <!-- Einstellungen -->
+  <main id="setupView" hidden>
+    <section class="card">
+      <h2>Verbindung zur Tafel</h2>
+      <form id="codeForm" class="row" autocomplete="off">
+        <input id="codeInput" class="code-input" maxlength="4" placeholder="CODE"
+               autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text">
+        <button class="btn gold" type="submit">Verbinden</button>
+        <button id="reconnect" class="btn ghost" type="button">Neu verbinden</button>
+      </form>
+      <p id="boardInfo" class="info" style="margin-top:12px">Tafel: noch keine Daten</p>
+    </section>
 
-  <p id="foot" class="foot"></p>
+    <section class="card">
+      <h2>Neues Spiel</h2>
+      <form id="newGameForm" class="form" autocomplete="off">
+        <label>Spielname <input id="gameName" class="text-input" maxlength="30" value="Weihnachtsduell"></label>
+        <label>Team 1 (pink) <input id="team1" class="text-input" maxlength="24" placeholder="z. B. Die Plätzchenbäcker"></label>
+        <label>Team 2 (blau) <input id="team2" class="text-input" maxlength="24" placeholder="z. B. Die Schneeflocken"></label>
+        <label>Fragensatz <select id="setSelect" class="text-input"></select></label>
+        <button class="btn gold big" type="submit">Neues Spiel starten</button>
+      </form>
+      <p id="setInfo" class="info" style="margin-top:12px"></p>
+    </section>
+
+    <div class="row" style="margin-bottom:16px">
+      <button id="backToGame" class="btn gold big" type="button" hidden>Zurück zum Spiel</button>
+    </div>
+
+    <section class="card">
+      <h2>Protokoll</h2>
+      <ol id="log" class="log"></ol>
+    </section>
+    <p id="foot" class="foot"></p>
+  </main>
 </body>
 </html>

@@ -13,6 +13,8 @@
   --text: #f6f3ff;
   --muted: #a5a8d6;
   --font: "Avenir Next", "Avenir", "Segoe UI", system-ui, -apple-system, sans-serif;
+  /* schmale, fette Schrift für die Tafel: passt mehr auf die Antwortfelder */
+  --font-display: "Avenir Next Condensed", "Avenir Next", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }

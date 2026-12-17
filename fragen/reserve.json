@@ -1,0 +1,83 @@
+{
+  "id": "reserve",
+  "title": "Reserve",
+  "questions": [
+    {
+      "id": "res-1",
+      "question": "Nenne ein Tier, an das man im Winter denkt.",
+      "hint": "Tierisch winterlich. Auch der Hund im Pulli zählt leider nicht.",
+      "answers": [
+        { "text": "Rentier", "points": 36, "alt": ["Elch", "Hirsch", "Rudolph"] },
+        { "text": "Pinguin", "points": 18, "alt": [] },
+        { "text": "Eisbär", "points": 16, "alt": [] },
+        { "text": "Gans", "points": 9, "alt": ["Weihnachtsgans", "Ente"] },
+        { "text": "Schneehase", "points": 6, "alt": ["Hase"] },
+        { "text": "Robbe", "points": 5, "alt": ["Seehund", "Walross"] }
+      ]
+    },
+    {
+      "id": "res-2",
+      "question": "Nenne etwas, das man im Winter anzieht.",
+      "hint": "Zwiebellook ist erlaubt. Die Antworten auch alle gleichzeitig.",
+      "answers": [
+        { "text": "Mütze", "points": 31, "alt": ["Pudelmütze", "Wollmütze", "Kappe"] },
+        { "text": "Handschuhe", "points": 25, "alt": ["Fäustlinge", "Fausthandschuhe"] },
+        { "text": "Schal", "points": 20, "alt": ["Halstuch"] },
+        { "text": "Winterjacke", "points": 13, "alt": ["Jacke", "Mantel", "Daunenjacke"] },
+        { "text": "Stiefel", "points": 7, "alt": ["Winterstiefel", "Boots"] }
+      ]
+    },
+    {
+      "id": "res-3",
+      "question": "Nenne etwas, das hinter einem Türchen im Adventskalender stecken kann.",
+      "hint": "Wer schon alle Türchen auf einmal geöffnet hat, ist hier klar im Vorteil.",
+      "answers": [
+        { "text": "Schokolade", "points": 47, "alt": ["Schokofigur", "Pralinen"] },
+        { "text": "Gummibärchen", "points": 14, "alt": ["Süßigkeiten", "Bonbons"] },
+        { "text": "Kleines Spielzeug", "points": 13, "alt": ["Spielzeug", "Figur", "Lego"] },
+        { "text": "Gutschein", "points": 8, "alt": [] },
+        { "text": "Socken", "points": 5, "alt": ["Strümpfe"] },
+        { "text": "Teebeutel", "points": 4, "alt": ["Tee"] }
+      ]
+    },
+    {
+      "id": "res-4",
+      "question": "Nenne ein Getränk, das man an einem kalten Wintertag trinkt.",
+      "hint": "Hauptsache warm. Oder zumindest wärmend.",
+      "answers": [
+        { "text": "Glühwein", "points": 33, "alt": [] },
+        { "text": "Tee", "points": 25, "alt": ["Früchtetee", "Kräutertee"] },
+        { "text": "Heiße Schokolade", "points": 22, "alt": ["Kakao", "Kakao mit Sahne"] },
+        { "text": "Kinderpunsch", "points": 9, "alt": ["Punsch"] },
+        { "text": "Eierlikör", "points": 5, "alt": [] },
+        { "text": "Kaffee", "points": 4, "alt": ["Cappuccino", "Latte macchiato"] }
+      ]
+    },
+    {
+      "id": "res-5",
+      "question": "Nenne etwas, das man an Silvester macht.",
+      "hint": "Ein kleiner Blick über Weihnachten hinaus. Gute Vorsätze zählen hier nicht.",
+      "answers": [
+        { "text": "Feuerwerk", "points": 35, "alt": ["Raketen", "Böller", "Knallen"] },
+        { "text": "Anstoßen", "points": 16, "alt": ["Sekt trinken", "Prosit"] },
+        { "text": "Bleigießen", "points": 14, "alt": ["Wachsgießen", "Zinngießen"] },
+        { "text": "Raclette essen", "points": 11, "alt": ["Raclette", "Fondue"] },
+        { "text": "Dinner for One", "points": 8, "alt": ["fernsehen"] },
+        { "text": "Berliner essen", "points": 6, "alt": ["Pfannkuchen", "Krapfen"] }
+      ]
+    },
+    {
+      "id": "res-6",
+      "question": "Nenne etwas, das Kinder auf ihren Wunschzettel schreiben.",
+      "hint": "Die Kinder im Raum wissen das garantiert besser als alle anderen.",
+      "answers": [
+        { "text": "Lego", "points": 29, "alt": ["Bausteine", "Playmobil"] },
+        { "text": "Spielkonsole", "points": 18, "alt": ["Playstation", "Nintendo", "Switch", "Videospiel"] },
+        { "text": "Puppe", "points": 14, "alt": ["Barbie", "Kuscheltier"] },
+        { "text": "Fahrrad", "points": 10, "alt": ["Roller", "Rad"] },
+        { "text": "Handy", "points": 10, "alt": ["Smartphone", "Tablet"] },
+        { "text": "Haustier", "points": 8, "alt": ["Hund", "Katze", "Pony"] }
+      ]
+    }
+  ]
+}

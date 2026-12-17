@@ -108,7 +108,87 @@ function fanfare() {
   }
 }
 
-const SOUNDS = { ding, wrong, fanfare };
+/** Kurzes Rauschen als Baustein für Wusch-Effekte. */
+function noiseBuffer(seconds) {
+  const len = Math.floor(ctx.sampleRate * seconds);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  return buf;
+}
+
+/** Wusch: Frage erscheint. */
+function swoosh() {
+  const t = ctx.currentTime;
+  const src = ctx.createBufferSource();
+  src.buffer = noiseBuffer(0.6);
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.Q.value = 1.2;
+  bp.frequency.setValueAtTime(300, t);
+  bp.frequency.exponentialRampToValueAtTime(4000, t + 0.45);
+  const g = ctx.createGain();
+  envelope(g, t, 0.5, 0.15, 0.55);
+  src.connect(bp).connect(g).connect(out);
+  src.start(t);
+  src.stop(t + 0.6);
+}
+
+/** Buzzer im Duell: zwei schnelle helle Töne. */
+function buzz() {
+  tone({ freq: 880, type: 'square', peak: 0.14, duration: 0.12, attack: 0.005 });
+  tone({ freq: 1318.5, type: 'square', peak: 0.14, duration: 0.32, start: 0.12, attack: 0.005 });
+}
+
+/** Spielrecht vergeben: kurzer Aufwärts-Pling. */
+function select() {
+  tone({ freq: 659.25, peak: 0.25, duration: 0.25 });
+  tone({ freq: 987.77, peak: 0.25, duration: 0.5, start: 0.09 });
+}
+
+/** Rest aufdecken: weicher, tiefer Plopp ohne Jubel. */
+function rest() {
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(520, t);
+  osc.frequency.exponentialRampToValueAtTime(260, t + 0.25);
+  envelope(g, t, 0.35, 0.01, 0.4);
+  osc.connect(g).connect(out);
+  osc.start(t);
+  osc.stop(t + 0.45);
+}
+
+/** Tusch „Ta-daa“: Punkte gehen an ein Team. */
+function tusch() {
+  const chords = [
+    [[196, 246.94, 293.66, 392], 0, 0.14],
+    [[261.63, 329.63, 392, 523.25], 0.17, 1.1],
+  ];
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 2600;
+  lp.connect(out);
+  for (const [notes, start, duration] of chords) {
+    for (const freq of notes) {
+      const t = ctx.currentTime + start;
+      for (const detune of [-6, 6]) {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.value = freq;
+        osc.detune.value = detune;
+        envelope(g, t, 0.05, 0.02, duration);
+        osc.connect(g).connect(lp);
+        osc.start(t);
+        osc.stop(t + duration + 0.05);
+      }
+    }
+  }
+}
+
+const SOUNDS = { ding, wrong, fanfare, swoosh, buzz, select, rest, tusch };
 
 export function play(name) {
   if (!ready()) return;

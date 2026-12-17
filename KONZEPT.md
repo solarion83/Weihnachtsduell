@@ -1,6 +1,6 @@
 # Grobkonzept: Weihnachts-Gameshow „Wir haben 100 Leute gefragt“
 
-Stand: 17.12.2026 · erstes Spiel: **Fr 25.12.2026**
+Stand: 17.12.2026 (Hauptrunden fertig) · erstes Spiel: **Fr 25.12.2026**
 
 Eine spielbare Umfrage-Gameshow für die Familie: zwei Teams, ein Moderator (du), eine Tafel auf dem großen TV. Die Spielmechanik orientiert sich an der bekannten TV-Show. Name, Logo, Musik und Design sind eigen; es werden keine Elemente der Sendung übernommen.
 
@@ -154,8 +154,8 @@ Siegerbildschirm mit Endstand, Applaus und Konfetti.
 
 | Wann | Meilenstein |
 |---|---|
-| Do 17. / Fr 18.12. | **Technik-Test:** Tafel ↔ Pult über GitHub Pages zwischen iPhone und iPad; erster Test am TV per AirPlay |
-| bis So 20.12. | Hauptrunden spielbar (Pult, Tafel, Regeln, Rückgängig), Retro-Design Grundversion, Fragensatz 1 |
+| Do 17. / Fr 18.12. | ✅ **Technik-Test:** Tafel ↔ Pult über GitHub Pages zwischen iPhone und iPad; erster Test am TV per AirPlay |
+| bis So 20.12. | ✅ (17.12.) Hauptrunden spielbar (Pult, Tafel, Regeln, Rückgängig), Retro-Design Grundversion, Fragensatz 1 |
 | bis Mo 21.12. | Finale, Sounds und Soundboard, Fragensatz 2 und Reserve, Fragenübersicht zum Durchsehen; Buzzer-Testseite und -Modul vorbereitet |
 | Di 22.12. | **Buzzer-Test** am Laptop; bei Erfolg Feinschliff des Moduls |
 | Mi 23.12. | **Generalprobe** am echten TV, mit Laptop-Variante, falls die Buzzer funktionieren; Fehler beheben, Spielname festlegen |
