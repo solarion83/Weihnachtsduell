@@ -10,11 +10,8 @@ import {
   multiplierLabel, reserveLeft, MAX_STRIKES, FINALE_DEFAULTS,
   finaleSum, finaleTotal, finalePoints, finaleShown,
 } from './game.js';
-
-const SETS = [
-  { id: 'satz1', file: 'fragen/satz1.json' },
-];
-const RESERVE_FILE = 'fragen/reserve.json';
+import { SETS, RESERVE_FILE } from './sets.js';
+import { SOUNDBOARD } from './sound.js';
 
 const STATE_KEY = 'pult-game';
 const UNDO_KEY = 'pult-undo';
@@ -85,7 +82,8 @@ async function loadQuestions() {
     .map((s) => `<option value="${s.id}">${esc(sets[s.id].title)} (${sets[s.id].rounds.length} Runden)</option>`)
     .join('');
   const n = reserve ? reserve.questions.length : 0;
-  $('setInfo').textContent = `${Object.keys(sets).length} Fragensatz geladen, ${n} Reservefragen für „Frage tauschen“ und Stechen.`;
+  const k = Object.keys(sets).length;
+  $('setInfo').textContent = `${k} ${k === 1 ? 'Fragensatz' : 'Fragensätze'} geladen, ${n} Reservefragen für „Frage tauschen“ und Stechen. Spiel 2 nimmt die Reservefragen von hinten, damit sich bei zwei Partien nichts wiederholt.`;
 }
 
 const ctx = () => ({ set: state && sets[state.setId], reserve });
@@ -193,14 +191,27 @@ function onLatency(ms) {
 }
 
 function onMessage(msg) {
+  if (msg.type === 'buzz') {
+    onBuzzer(msg);
+    return;
+  }
   if (msg.type !== 'info' || !msg.info) return;
   const i = msg.info;
   $('boardInfo').innerHTML =
     `Tafel: <b>${esc(i.device)}</b>, Bild <b>${esc(i.viewport)}</b> @${esc(i.dpr)}x, ` +
-    `Ton <b>${esc(i.audio)}</b>, wach <b>${i.wake ? 'ja' : 'nein'}</b>, Version ${esc(i.version)}`;
+    `Ton <b>${esc(i.audio)}</b>, wach <b>${i.wake ? 'ja' : 'nein'}</b>` +
+    `${typeof i.buzzers === 'number' ? `, Buzzer <b>${i.buzzers ? 'verbunden' : 'keine'}</b>` : ''}, Version ${esc(i.version)}`;
   const warn = $('tafelWarn');
   warn.hidden = i.audio === 'running';
   warn.textContent = 'Tafel: Ton aus – dort einmal tippen';
+}
+
+/** Buzz-Buzzer an der Tafel: Der erste Druck im Duell zählt wie „Wer war schneller?“. */
+function onBuzzer(msg) {
+  const r = state && state.screen === 'round' && state.round;
+  if (!r || r.phase !== 'duel' || r.buzz !== null || (msg.team !== 0 && msg.team !== 1)) return;
+  act('buzz', { team: msg.team });
+  log(`Buzzer ${Number(msg.buzzer) + 1} zuerst: ${state.teams[msg.team].name}`);
 }
 
 /* ---------- Darstellung ---------- */
@@ -391,8 +402,6 @@ function renderExtras(r) {
     ${state.screen !== 'title'
       ? '<button class="btn" data-act="showTitle" type="button">Titelbild zeigen</button>'
       : ''}
-    <button class="btn" data-sfx="applause" type="button">👏 Applaus</button>
-    <button class="btn" data-sfx="applauseBig" type="button">👏 Großer Applaus</button>
     ${awardOk ? `
       ${teamBtn('award', 0, 'Topf an %', 'outline')}
       ${teamBtn('award', 1, 'Topf an %', 'outline')}` : ''}`;
@@ -558,7 +567,7 @@ function sendSfx(name) {
     sent += 1;
     renderFoot();
   } else {
-    log('Tafel nicht verbunden: Applaus nicht gesendet');
+    log('Tafel nicht verbunden: Klang nicht gesendet');
   }
 }
 
@@ -685,6 +694,10 @@ if (lastSetup) {
     $('target').value = lastSetup.finale.target;
   }
 }
+
+$('soundboard').innerHTML = SOUNDBOARD
+  .map(([name, label]) => `<button class="btn${name === 'stop' ? ' ghost' : ''}" data-sfx="${name}" type="button">${esc(label)}</button>`)
+  .join('');
 
 render();
 loadQuestions().then(render);

@@ -78,6 +78,92 @@
         { "text": "Handy", "points": 10, "alt": ["Smartphone", "Tablet"] },
         { "text": "Haustier", "points": 8, "alt": ["Hund", "Katze", "Pony"] }
       ]
+    },
+    {
+      "id": "res-7",
+      "question": "Nenne ein Spiel, das Familien an Weihnachten zusammen spielen.",
+      "hint": "Wer „dieses Spiel hier“ sagt, bekommt Punkte und einen Extra-Applaus.",
+      "answers": [
+        { "text": "Uno", "points": 24, "alt": [] },
+        { "text": "Mensch ärgere dich nicht", "points": 20, "alt": ["Mensch ärgere dich", "Ludo"] },
+        { "text": "Monopoly", "points": 15, "alt": [] },
+        { "text": "Kartenspiele", "points": 12, "alt": ["Skat", "Rommé", "Doppelkopf", "Mau-Mau", "Canasta", "Schafkopf"] },
+        { "text": "Activity", "points": 8, "alt": ["Tabu", "Pantomime", "Pictionary", "Scharade"] },
+        { "text": "Wer bin ich?", "points": 6, "alt": ["Stirnraten"] },
+        { "text": "Dieses Spiel hier!", "points": 4, "alt": ["Weihnachtsduell", "das hier", "Quizshow", "Gameshow"] },
+        { "text": "Scrabble", "points": 3, "alt": ["Wortspiele", "Stadt, Land, Fluss"] }
+      ]
+    },
+    {
+      "id": "res-8",
+      "question": "Nenne einen Beruf, in dem man auch an Weihnachten arbeiten muss.",
+      "hint": "Und natürlich der Moderator heute Abend. Der zählt aber leider nicht.",
+      "answers": [
+        { "text": "Arzt", "points": 24, "alt": ["Ärztin", "Notarzt", "Krankenhaus"] },
+        { "text": "Pflege", "points": 20, "alt": ["Krankenschwester", "Pfleger", "Pflegerin", "Altenpflege"] },
+        { "text": "Polizei", "points": 18, "alt": ["Polizist", "Polizistin"] },
+        { "text": "Feuerwehr", "points": 14, "alt": ["Feuerwehrmann", "Feuerwehrfrau"] },
+        { "text": "Pfarrer", "points": 8, "alt": ["Pfarrerin", "Pastor", "Pastorin", "Priester"] },
+        { "text": "Busfahrer", "points": 5, "alt": ["Lokführer", "Bahn", "Taxifahrer"] },
+        { "text": "Koch", "points": 4, "alt": ["Köchin", "Kellner", "Restaurant"] },
+        { "text": "Verkäufer", "points": 3, "alt": ["Kassierer", "Tankstelle"] }
+      ]
+    },
+    {
+      "id": "res-9",
+      "question": "Nenne einen Nachtisch, den es nach dem Weihnachtsessen gibt.",
+      "hint": "Ein Nachtisch geht immer. Notfalls in den extra Nachtisch-Magen.",
+      "answers": [
+        { "text": "Eis", "points": 26, "alt": ["Vanilleeis", "heiße Himbeeren", "heiße Liebe", "Eisbecher"] },
+        { "text": "Mousse au Chocolat", "points": 18, "alt": ["Schokomousse", "Mousse"] },
+        { "text": "Tiramisu", "points": 15, "alt": [] },
+        { "text": "Pudding", "points": 13, "alt": ["Vanillepudding", "Schokopudding", "Creme"] },
+        { "text": "Rote Grütze", "points": 9, "alt": ["Grütze"] },
+        { "text": "Obstsalat", "points": 7, "alt": ["Obst", "Früchte"] },
+        { "text": "Panna cotta", "points": 5, "alt": [] }
+      ]
+    },
+    {
+      "id": "res-10",
+      "question": "Nenne etwas, das im Winter so richtig nervt.",
+      "hint": "Wer hier „gar nichts, ich liebe den Winter“ sagt, bekommt ein X und eine Wolldecke.",
+      "answers": [
+        { "text": "Kälte", "points": 24, "alt": ["frieren", "Frost", "kalt"] },
+        { "text": "Dunkelheit", "points": 18, "alt": ["früh dunkel", "kurze Tage", "wenig Sonne"] },
+        { "text": "Glatteis", "points": 15, "alt": ["Glätte", "ausrutschen", "rutschige Straßen"] },
+        { "text": "Erkältung", "points": 14, "alt": ["Schnupfen", "Husten", "Grippe", "krank sein"] },
+        { "text": "Scheibe kratzen", "points": 11, "alt": ["Eiskratzen", "Auto freikratzen"] },
+        { "text": "Schneeschippen", "points": 8, "alt": ["Schnee räumen", "streuen", "Gehweg räumen"] },
+        { "text": "Matsch", "points": 6, "alt": ["Schneematsch", "nasse Schuhe", "Pfützen"] }
+      ]
+    },
+    {
+      "id": "res-11",
+      "question": "Nenne etwas, das man beim Auspacken eines Geschenks sagt.",
+      "hint": "Ehrliche Antworten wie „Hab ich schon“ sind heute ausdrücklich erlaubt.",
+      "answers": [
+        { "text": "Danke!", "points": 30, "alt": ["Dankeschön", "Vielen Dank"] },
+        { "text": "Wie schön!", "points": 22, "alt": ["Oh, wie schön", "Toll", "Super", "Schön"] },
+        { "text": "Wow!", "points": 14, "alt": ["Boah", "Krass", "Oh"] },
+        { "text": "Genau das wollte ich!", "points": 10, "alt": ["Das hab ich mir gewünscht", "Woher wusstest du das?"] },
+        { "text": "Was ist das?", "points": 8, "alt": ["Was ist das denn?", "Was soll das sein?"] },
+        { "text": "Hab ich schon", "points": 6, "alt": ["Das hab ich schon"] },
+        { "text": "Ist da noch was?", "points": 4, "alt": ["Noch eins?", "War's das?"] }
+      ]
+    },
+    {
+      "id": "res-12",
+      "question": "Nenne ein Wort, das mit „Weihnachts…“ anfängt.",
+      "hint": "„Weihnachtsduell“ zählt leider nicht, auch wenn es das allerschönste Wort ist.",
+      "answers": [
+        { "text": "Weihnachtsmann", "points": 32, "alt": [] },
+        { "text": "Weihnachtsbaum", "points": 22, "alt": [] },
+        { "text": "Weihnachtsmarkt", "points": 14, "alt": [] },
+        { "text": "Weihnachtsfeier", "points": 10, "alt": [] },
+        { "text": "Weihnachtsferien", "points": 8, "alt": [] },
+        { "text": "Weihnachtslied", "points": 6, "alt": ["Weihnachtslieder"] },
+        { "text": "Weihnachtsessen", "points": 4, "alt": [] }
+      ]
     }
   ]
 }

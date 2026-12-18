@@ -890,6 +890,15 @@ html, body.tafel {
   text-align: center;
   padding: 2em;
 }
+.buzz-btn {
+  font-size: 20px;
+  font-weight: 700;
+  padding: 0.5em 1.2em;
+  border: 2px solid var(--muted);
+  border-radius: 999px;
+  color: var(--text);
+  background: transparent;
+}
 .start-btn {
   font-size: 32px;
   font-weight: 800;

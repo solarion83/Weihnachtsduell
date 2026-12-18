@@ -2,17 +2,19 @@
 
 Eine Umfrage-Gameshow für die Familie: Die Tafel läuft auf dem TV, der Moderator steuert vom iPad. Das Konzept steht in [KONZEPT.md](KONZEPT.md).
 
-Aktueller Stand: **Hauptrunden und Finale spielbar** (5 Runden, Klauen, doppelte und dreifache Punkte, Stechen, Finale mit Timer). Als Nächstes: Soundboard, Fragensatz 2, Buzzer-Modul. Ideen für später stehen in [BACKLOG.md](BACKLOG.md).
+Aktueller Stand: **Spiel 1 und Spiel 2 spielbar** (5 Runden, Klauen, doppelte und dreifache Punkte, Stechen, Finale mit Timer), Soundboard am Pult, Buzz-Buzzer vorbereitet. Als Nächstes: Buzzer-Test am 22.12. und Generalprobe am 23.12. Ideen für später stehen in [BACKLOG.md](BACKLOG.md).
 
 - Tafel: https://solarion83.github.io/Weihnachtsduell/tafel.html
 - Pult: https://solarion83.github.io/Weihnachtsduell/pult.html
+- Fragenübersicht zum Durchsehen und Drucken: https://solarion83.github.io/Weihnachtsduell/fragen.html
+- Buzzer-Test (Chrome am Laptop): https://solarion83.github.io/Weihnachtsduell/buzzer.html
 
 ## Aufbau
 
 1. **iPhone (Tafel):** `tafel.html` öffnen, quer halten, „Tafel starten“ tippen. Ein vierstelliger Code erscheint.
 2. **iPad (Pult):** `pult.html` öffnen, unter „Einstellungen“ den Code eingeben und „Verbinden“ tippen. Oben steht „Tafel verbunden“.
 3. **Am TV:** iPhone per AirPlay (Kontrollzentrum → Bildschirmsynchronisierung) oder HDMI-Adapter spiegeln.
-4. Am Pult Teamnamen eintragen und „Neues Spiel starten“ tippen. Die Tafel zeigt das Titelbild.
+4. Am Pult Teamnamen eintragen, den Fragensatz (Spiel 1 oder Spiel 2) wählen und „Neues Spiel starten“ tippen. Die Tafel zeigt das Titelbild.
 
 Tipp: Über „Teilen → Zum Home-Bildschirm“ laufen Tafel und Pult ohne Safari-Leisten.
 
@@ -31,7 +33,9 @@ Tipp: Über „Teilen → Zum Home-Bildschirm“ laufen Tafel und Pult ohne Safa
 5. **Klauen:** Richtige Antwort antippen → Topf geht an die Klauenden. „Falsch geklaut“ → Topf geht an das ratende Team.
 6. **Rest aufdecken**, dann „Runde 2 starten“. Nach Runde 5 kommt der Endstand, bei Gleichstand ein Stechen mit einer Reservefrage.
 
-Immer möglich: **Rückgängig** (oben), Punkte „ändern“, Teamnamen antippen zum Umbenennen, „Frage tauschen“ (vor dem Spielrecht), „Tafel: Pause“, „Titelbild zeigen“, „Topf an …“ von Hand, „👏 Applaus“ und „👏 Großer Applaus“ (spielt nur den Ton, ohne Spielzug).
+Immer möglich: **Rückgängig** (oben), Punkte „ändern“, Teamnamen antippen zum Umbenennen, „Frage tauschen“ (vor dem Spielrecht), „Tafel: Pause“, „Titelbild zeigen“, „Topf an …“ von Hand.
+
+**Soundboard** (unter „Extras“): Trommelwirbel, Tusch, Fanfare, Applaus, Großer Applaus, Jubel, „Oooh“, Lacher, Ding, Fehler und „Stille“ (blendet alles aus, was gerade klingt). Die Klänge laufen nur auf der Tafel und sind kein Spielzug.
 
 Applaus kommt von selbst: beim Spielstart, wenn ein Team den Topf bekommt, beim Endstand, zum Finale, wenn Spieler 1 fertig aufgedeckt ist, und am Ende des Finales (bei „knapp vorbei“ etwas verhaltener).
 
@@ -49,7 +53,19 @@ Der Spielstand liegt auf dem iPad. Neuladen von Tafel oder Pult kostet nichts: B
 
 ## Fragen
 
-Die Fragen stehen in [fragen/satz1.json](fragen/satz1.json) und [fragen/reserve.json](fragen/reserve.json): Frage, Spickzettel für den Moderator und Antworten mit Punkten und „zählt auch“-Begriffen.
+Die Fragen stehen in [fragen/satz1.json](fragen/satz1.json) (Spiel 1), [fragen/satz2.json](fragen/satz2.json) (Spiel 2) und [fragen/reserve.json](fragen/reserve.json) (12 Reservefragen): Frage, Spickzettel für den Moderator und Antworten mit Punkten und „zählt auch“-Begriffen. Alle zusammen zeigt [fragen.html](fragen.html), lesbar und zum Ausdrucken.
+
+Die Reservefragen dienen für „Frage tauschen“ und das Stechen. Spiel 1 nimmt sie von vorn, Spiel 2 von hinten. So wiederholt sich bei zwei Partien vor denselben Leuten keine Frage.
+
+## Buzz-Buzzer (Bonus)
+
+Nur mit Laptop und Chrome: Der Laptop hängt per HDMI am TV und ist die Tafel, die Buzzer stecken per USB am Laptop.
+
+1. [buzzer.html](buzzer.html) öffnen, „Buzzer verbinden“ klicken und das Gerät auswählen. Jeder Druck leuchtet auf, die Lampen lassen sich schalten, „Wer war schneller?“ lässt sich ausprobieren. Bei falscher Zuordnung einmal „Kalibrieren“. Hier wird auch festgelegt, welcher Buzzer zu welchem Team gehört (Standard: 1 und 3 Team 1, 2 und 4 Team 2).
+2. Danach `tafel.html` auf dem Laptop öffnen. Bekannte Buzzer verbinden sich von selbst, sonst im Startbild „Buzz-Buzzer verbinden“.
+3. Im Duell gewinnt der erste Druck: Seine Lampe geht an, und das Pult übernimmt das Team wie beim Antippen unter „Wer war schneller?“. Am Pult steht unter „Einstellungen“ „Buzzer verbunden“.
+
+Ohne Buzzer läuft alles wie bisher. Das Antippen am Pult funktioniert immer, auch zusätzlich.
 
 ## Lokal starten
 
@@ -61,4 +77,4 @@ Danach `http://localhost:8123` öffnen. Tafel und Pult können in zwei Browser-T
 
 ## Technik
 
-Plain HTML, CSS und JavaScript ohne Build-Schritt. Die Verbindung läuft über WebRTC mit [PeerJS](https://peerjs.com). Das Pult hält den Spielstand (`js/game.js`) und schickt der Tafel bei jeder Änderung nur, was sie zeigen darf. Die Töne werden im Browser erzeugt (`js/sound.js`).
+Plain HTML, CSS und JavaScript ohne Build-Schritt. Die Verbindung läuft über WebRTC mit [PeerJS](https://peerjs.com). Das Pult hält den Spielstand (`js/game.js`) und schickt der Tafel bei jeder Änderung nur, was sie zeigen darf. Die Töne werden im Browser erzeugt (`js/sound.js`), die Buzzer liest `js/buzz.js` (WebHID oder Gamepad-Schnittstelle).

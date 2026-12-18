@@ -61,6 +61,15 @@ body.pult {
   color: var(--muted);
 }
 
+.card .sub-h {
+  margin: 16px 0 10px;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+.card .sub-h small { text-transform: none; letter-spacing: 0; font-weight: 500; margin-left: 6px; }
+
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
 .btn {

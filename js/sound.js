@@ -6,7 +6,16 @@
  */
 
 let ctx = null;
-let out = null;
+let master = null; // Gesamtlautstärke → Kompressor → Lautsprecher
+let out = null; // aktueller Bus: alle Klänge laufen hier hinein, stopAll() blendet ihn aus
+let room = null; // Hall für Publikum und Bläser, hängt am aktuellen Bus
+
+function newBus() {
+  const bus = ctx.createGain();
+  bus.connect(master);
+  room = null;
+  return bus;
+}
 
 export function unlockAudio() {
   // Sorgt in Safari dafür, dass der Ton auch bei aktivem Stummschalter spielt.
@@ -19,9 +28,10 @@ export function unlockAudio() {
     if (!AC) return null;
     ctx = new AC();
     const comp = ctx.createDynamicsCompressor();
-    out = ctx.createGain();
-    out.gain.value = 0.9;
-    out.connect(comp).connect(ctx.destination);
+    master = ctx.createGain();
+    master.gain.value = 0.9;
+    master.connect(comp).connect(ctx.destination);
+    out = newBus();
   }
   if (ctx.state === 'suspended') ctx.resume();
   prepareAllApplause();
@@ -97,25 +107,212 @@ function wrong() {
   lp.connect(g).connect(out);
 }
 
-/** Kurze Fanfare (Platzhalter, wird später ausgebaut). */
-function fanfare() {
-  const notes = [
-    [523.25, 0, 0.18], [659.25, 0.16, 0.18], [783.99, 0.32, 0.18],
-    [1046.5, 0.5, 0.9],
-  ];
-  for (const [freq, start, duration] of notes) {
-    tone({ freq, type: 'square', peak: 0.12, start, duration, attack: 0.01 });
-    tone({ freq, type: 'sawtooth', peak: 0.08, start, duration, attack: 0.01, detune: 7 });
-  }
-}
+/* ---------- Bausteine: Rauschen, Hall, Blech, Pauke, Becken ---------- */
 
-/** Kurzes Rauschen als Baustein für Wusch-Effekte. */
+const noiseCache = {};
+
+/** Rauschen als Baustein für Wusch-, Trommel- und Beckenklänge (wird wiederverwendet). */
 function noiseBuffer(seconds) {
+  const key = seconds.toFixed(2);
+  if (noiseCache[key]) return noiseCache[key];
   const len = Math.floor(ctx.sampleRate * seconds);
   const buf = ctx.createBuffer(1, len, ctx.sampleRate);
   const data = buf.getChannelData(0);
   for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  noiseCache[key] = buf;
   return buf;
+}
+
+/** Raumhall (Faltung mit abklingendem Rauschen), einmal pro Bus. */
+function hall() {
+  if (room) return room;
+  const sr = ctx.sampleRate;
+  const len = Math.floor(sr * 1.8);
+  const ir = ctx.createBuffer(2, len, sr);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = ir.getChannelData(ch);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
+  }
+  const conv = ctx.createConvolver();
+  conv.buffer = ir;
+  const wet = ctx.createGain();
+  wet.gain.value = 0.32;
+  conv.connect(wet).connect(out);
+  room = conv;
+  return room;
+}
+
+/** Ausgang mit etwas Hall: trocken in den Bus, ein Teil in den Raum. */
+function withHall(send = 0.5) {
+  const node = ctx.createGain();
+  node.connect(out);
+  const s = ctx.createGain();
+  s.gain.value = send;
+  node.connect(s).connect(hall());
+  return node;
+}
+
+/**
+ * Eine Blechbläser-Note: drei leicht verstimmte Sägezähne durch einen Tiefpass,
+ * der sich beim Anblasen öffnet. Nach kurzer Zeit setzt ein leichtes Vibrato ein.
+ */
+function brass(dest, freq, start, duration, peak = 0.07) {
+  const t = ctx.currentTime + start;
+  const end = t + duration;
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.Q.value = 1.4;
+  const bright = Math.min(9000, freq * 7);
+  lp.frequency.setValueAtTime(freq * 1.2, t);
+  lp.frequency.exponentialRampToValueAtTime(bright, t + 0.05);
+  lp.frequency.exponentialRampToValueAtTime(bright * 0.55, t + Math.min(0.35, duration));
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + 0.025);
+  g.gain.exponentialRampToValueAtTime(peak * 0.75, t + 0.12);
+  g.gain.setValueAtTime(peak * 0.75, Math.max(t + 0.12, end - 0.08));
+  g.gain.exponentialRampToValueAtTime(0.0001, end + 0.12);
+  lp.connect(g).connect(dest);
+
+  const vib = ctx.createOscillator();
+  const vibDepth = ctx.createGain();
+  vib.frequency.value = 5.5;
+  vibDepth.gain.setValueAtTime(0, t);
+  vibDepth.gain.linearRampToValueAtTime(duration > 0.4 ? 9 : 0, t + Math.min(0.45, duration));
+  vib.connect(vibDepth);
+  for (const detune of [-8, 0, 7]) {
+    const osc = ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.value = freq;
+    osc.detune.value = detune;
+    vibDepth.connect(osc.detune);
+    osc.connect(lp);
+    osc.start(t);
+    osc.stop(end + 0.15);
+  }
+  vib.start(t);
+  vib.stop(end + 0.15);
+}
+
+/** Paukenschlag: tiefer Sinus, der kurz absackt, dazu ein Fellgeräusch. */
+function timpani(dest, freq, start, peak = 0.5) {
+  const t = ctx.currentTime + start;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.frequency.setValueAtTime(freq * 1.12, t);
+  osc.frequency.exponentialRampToValueAtTime(freq, t + 0.08);
+  envelope(g, t, peak, 0.004, 1.1);
+  osc.connect(g).connect(dest);
+  osc.start(t);
+  osc.stop(t + 1.2);
+  const n = ctx.createBufferSource();
+  n.buffer = noiseBuffer(0.3);
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 900;
+  const ng = ctx.createGain();
+  envelope(ng, t, peak * 0.4, 0.002, 0.12);
+  n.connect(lp).connect(ng).connect(dest);
+  n.start(t);
+  n.stop(t + 0.2);
+}
+
+/** Beckenschlag: helles, lang ausklingendes Rauschen. */
+function cymbal(dest, start, peak = 0.22, duration = 1.8) {
+  const t = ctx.currentTime + start;
+  const src = ctx.createBufferSource();
+  src.buffer = noiseBuffer(2.5);
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 5200;
+  const peakF = ctx.createBiquadFilter();
+  peakF.type = 'peaking';
+  peakF.frequency.value = 8500;
+  peakF.gain.value = 6;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + 0.006);
+  g.gain.exponentialRampToValueAtTime(peak * 0.35, t + 0.25);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+  src.connect(hp).connect(peakF).connect(g).connect(dest);
+  src.start(t);
+  src.stop(t + duration + 0.05);
+}
+
+/* ---------- Bläser ---------- */
+
+const N = { G3: 196, C4: 261.63, E4: 329.63, G4: 392, A4: 440, C5: 523.25, E5: 659.25, G5: 783.99 };
+
+/** Fanfare: drei Auftakte, Sprung nach oben, langer Schlussakkord mit Pauke und Becken. */
+function fanfare() {
+  const dest = withHall(0.45);
+  const lead = [
+    [N.G4, 0, 0.09], [N.G4, 0.13, 0.09], [N.G4, 0.26, 0.09],
+    [N.C5, 0.39, 0.3], [N.G4, 0.72, 0.1], [N.C5, 0.85, 0.1], [N.E5, 0.98, 0.1],
+    [N.G5, 1.12, 1.25],
+  ];
+  for (const [f, s, d] of lead) brass(dest, f, s, d, 0.075);
+  // zweite Stimme eine Terz darunter beim Sprung, dann voller Akkord
+  brass(dest, N.E4, 0.39, 0.3, 0.05);
+  for (const f of [N.C4, N.E4, N.G4, N.C5, N.E5]) brass(dest, f, 1.12, 1.25, 0.045);
+  brass(dest, N.C4 / 2, 1.12, 1.25, 0.05);
+  timpani(dest, 98, 0.39, 0.45);
+  timpani(dest, 65.4, 1.12, 0.6);
+  cymbal(dest, 1.12, 0.2, 2.2);
+}
+
+/** Tusch „Ta-daa“: Punkte gehen an ein Team. */
+function tusch() {
+  const dest = withHall(0.4);
+  for (const f of [N.G3, 246.94, 293.66, N.G4]) brass(dest, f, 0, 0.12, 0.045);
+  for (const f of [N.C4, N.E4, N.G4, N.C5]) brass(dest, f, 0.17, 1.05, 0.05);
+  brass(dest, N.C4 / 2, 0.17, 1.05, 0.045);
+  timpani(dest, 65.4, 0.17, 0.45);
+  cymbal(dest, 0.17, 0.16, 1.6);
+}
+
+/** Trommelwirbel mit Crescendo, am Ende Schlag und Becken (etwa 3 Sekunden). */
+function drumroll() {
+  const dest = withHall(0.3);
+  const t0 = ctx.currentTime + 0.02;
+  const len = 2.6;
+  const rate = 26; // Schläge pro Sekunde
+  for (let i = 0; i < len * rate; i++) {
+    const at = i / rate + Math.random() * 0.005;
+    const p = at / len;
+    const amp = (0.05 + 0.16 * p * p) * (i % 2 ? 0.85 : 1) * (0.9 + Math.random() * 0.2);
+    snare(dest, t0 + at, amp, 0.05);
+  }
+  snare(dest, t0 + len + 0.05, 0.42, 0.25);
+  timpani(dest, 73.4, len + 0.05, 0.6);
+  cymbal(dest, len + 0.05, 0.24, 2.4);
+}
+
+/** Ein einzelner Trommelschlag (Rauschen mit etwas Fell). */
+function snare(dest, t, amp, decay) {
+  const src = ctx.createBufferSource();
+  src.buffer = noiseBuffer(0.3);
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = 2600 + Math.random() * 800;
+  bp.Q.value = 0.7;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(amp, t + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+  src.connect(bp).connect(g).connect(dest);
+  src.start(t, Math.random() * 0.1);
+  src.stop(t + decay + 0.02);
+  const body = ctx.createOscillator();
+  const bg = ctx.createGain();
+  body.frequency.setValueAtTime(220, t);
+  body.frequency.exponentialRampToValueAtTime(170, t + decay);
+  bg.gain.setValueAtTime(0.0001, t);
+  bg.gain.exponentialRampToValueAtTime(amp * 0.5, t + 0.002);
+  bg.gain.exponentialRampToValueAtTime(0.0001, t + decay * 0.8);
+  body.connect(bg).connect(dest);
+  body.start(t);
+  body.stop(t + decay + 0.02);
 }
 
 /** Wusch: Frage erscheint. */
@@ -159,34 +356,6 @@ function rest() {
   osc.connect(g).connect(out);
   osc.start(t);
   osc.stop(t + 0.45);
-}
-
-/** Tusch „Ta-daa“: Punkte gehen an ein Team. */
-function tusch() {
-  const chords = [
-    [[196, 246.94, 293.66, 392], 0, 0.14],
-    [[261.63, 329.63, 392, 523.25], 0.17, 1.1],
-  ];
-  const lp = ctx.createBiquadFilter();
-  lp.type = 'lowpass';
-  lp.frequency.value = 2600;
-  lp.connect(out);
-  for (const [notes, start, duration] of chords) {
-    for (const freq of notes) {
-      const t = ctx.currentTime + start;
-      for (const detune of [-6, 6]) {
-        const osc = ctx.createOscillator();
-        const g = ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.value = freq;
-        osc.detune.value = detune;
-        envelope(g, t, 0.05, 0.02, duration);
-        osc.connect(g).connect(lp);
-        osc.start(t);
-        osc.stop(t + duration + 0.05);
-      }
-    }
-  }
 }
 
 /** Uhr-Ticken im Finale; die letzten Sekunden etwas lauter und höher. */
@@ -449,16 +618,150 @@ function applause(name) {
   src.onended = () => { if (applauseNow === now) applauseNow = null; };
 }
 
+/* ---------- Publikum: Stimmen („Oooh“, Lachen, Jubel) ---------- */
+
+// Formanten (Hz) und ihre Stärke für die Vokale einer gemischten Gruppe
+const VOWELS = {
+  u: [[330, 1], [800, 0.35], [2400, 0.05]],
+  o: [[480, 1], [850, 0.5], [2700, 0.08]],
+  a: [[800, 1], [1250, 0.6], [2600, 0.15]],
+  e: [[480, 1], [1900, 0.45], [2600, 0.15]],
+};
+
+/** Filterbank für einen Vokal; mit to und glide gleitet sie in einen zweiten Vokal. */
+function vowelBank(dest, from, to = from, start = 0, glide = 0.5) {
+  const input = ctx.createGain();
+  const t = ctx.currentTime + start;
+  VOWELS[from].forEach(([f, level], i) => {
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.Q.value = 6;
+    bp.frequency.setValueAtTime(f, t);
+    bp.frequency.linearRampToValueAtTime(VOWELS[to][i][0], t + glide);
+    const g = ctx.createGain();
+    g.gain.value = level * 3;
+    input.connect(bp).connect(g).connect(dest);
+  });
+  return input;
+}
+
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+/** Eine Stimme: Sägezahn mit Tonhöhenverlauf und Hüllkurve, dazu ein Hauch Atem. */
+function voice(bank, { f0, start, duration, bend = 0, peak = 0.05, attack = 0.12, breath = 0.15 }) {
+  const t = ctx.currentTime + start;
+  const end = t + duration;
+  const osc = ctx.createOscillator();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(f0, t);
+  osc.frequency.exponentialRampToValueAtTime(f0 * Math.pow(2, bend / 12), end);
+  const vib = ctx.createOscillator();
+  const vd = ctx.createGain();
+  vib.frequency.value = rnd(4.5, 6.5);
+  vd.gain.value = rnd(8, 20);
+  vib.connect(vd).connect(osc.detune);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + attack);
+  g.gain.setValueAtTime(peak, Math.max(t + attack, end - duration * 0.4));
+  g.gain.exponentialRampToValueAtTime(0.0001, end);
+  osc.connect(g).connect(bank);
+  if (breath > 0) {
+    const n = ctx.createBufferSource();
+    n.buffer = noiseBuffer(2.5);
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.0001, t);
+    ng.gain.exponentialRampToValueAtTime(peak * breath, t + attack);
+    ng.gain.exponentialRampToValueAtTime(0.0001, end);
+    n.connect(ng).connect(bank);
+    n.start(t, Math.random());
+    n.stop(end + 0.02);
+  }
+  osc.start(t);
+  vib.start(t);
+  osc.stop(end + 0.02);
+  vib.stop(end + 0.02);
+}
+
+/** Zufällige Stimmlage: tiefe und hohe Stimmen gemischt. */
+const pitch = () => (Math.random() < 0.5 ? rnd(105, 150) : rnd(190, 280));
+
+/** „Oooh“: staunendes, leicht enttäuschtes Raunen, die Stimmen sinken ab. */
+function ooh() {
+  const bank = vowelBank(withHall(0.7), 'u', 'o', 0.1, 0.4);
+  for (let i = 0; i < 16; i++) {
+    voice(bank, { f0: pitch() * 1.05, start: rnd(0, 0.18), duration: rnd(1.4, 1.9), bend: rnd(-5, -3), peak: 0.055, attack: rnd(0.12, 0.25) });
+  }
+}
+
+/** Lacher: viele Leute, jeder mit eigenem „ha-ha-ha“ in eigenem Tempo. */
+function laugh() {
+  const bank = vowelBank(withHall(0.6), 'a');
+  for (let p = 0; p < 12; p++) {
+    const f0 = pitch() * 1.15;
+    const rate = rnd(4.2, 6.2);
+    const count = Math.floor(rnd(4, 10));
+    let at = rnd(0, 0.35);
+    for (let k = 0; k < count; k++) {
+      const fade = 1 - (k / count) * 0.6;
+      voice(bank, {
+        f0: f0 * Math.pow(2, (-k * 0.6) / 12),
+        start: at,
+        duration: (1 / rate) * rnd(0.55, 0.75),
+        bend: -1.5,
+        peak: 0.085 * fade,
+        attack: 0.02,
+        breath: 0.9,
+      });
+      at += (1 / rate) * rnd(0.9, 1.1);
+    }
+  }
+}
+
+/** Jubel: großer Applaus, dazu ein aufsteigendes „Wooo!“ aus vielen Kehlen. */
+function cheer() {
+  applause('applauseBig');
+  const bank = vowelBank(withHall(0.6), 'u', 'e', 0.15, 0.5);
+  for (let i = 0; i < 14; i++) {
+    voice(bank, { f0: pitch() * 1.3, start: rnd(0, 0.3), duration: rnd(1.1, 1.7), bend: rnd(3, 6), peak: 0.03, attack: rnd(0.08, 0.2) });
+  }
+}
+
+/** Alles, was gerade klingt, sanft ausblenden (Soundboard: „Stille“). */
+function stopAll() {
+  const old = out;
+  const t = ctx.currentTime;
+  old.gain.setValueAtTime(old.gain.value, t);
+  old.gain.linearRampToValueAtTime(0.0001, t + 0.35);
+  setTimeout(() => old.disconnect(), 600);
+  out = newBus();
+  applauseNow = null;
+}
+
 const SOUNDS = {
   ding, wrong, fanfare, swoosh, buzz, select, rest, tusch, tick, timeup, zero, double,
+  drumroll, ooh, laugh, cheer, stop: stopAll,
   applause: () => applause('applause'),
   applauseShort: () => applause('applauseShort'),
   applauseBig: () => applause('applauseBig'),
   applausePolite: () => applause('applausePolite'),
 };
 
-/** Klänge, die das Pult direkt auslösen darf (ohne Spielzug). */
-export const SFX = ['applause', 'applauseBig'];
+/** Klänge, die das Pult direkt auslösen darf (ohne Spielzug), in der Reihenfolge des Soundboards. */
+export const SOUNDBOARD = [
+  ['drumroll', '🥁 Trommelwirbel'],
+  ['tusch', '🎺 Tusch'],
+  ['fanfare', '🎺 Fanfare'],
+  ['applause', '👏 Applaus'],
+  ['applauseBig', '👏 Großer Applaus'],
+  ['cheer', '🎉 Jubel'],
+  ['ooh', '😮 Oooh'],
+  ['laugh', '😂 Lacher'],
+  ['ding', '🔔 Ding'],
+  ['wrong', '✕ Fehler'],
+  ['stop', '🔇 Stille'],
+];
+export const SFX = SOUNDBOARD.map(([name]) => name);
 
 export function play(name, option) {
   if (!ready()) return;

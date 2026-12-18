@@ -1,6 +1,6 @@
 # Grobkonzept: Weihnachts-Gameshow „Wir haben 100 Leute gefragt“
 
-Stand: 17.12.2026 (Hauptrunden fertig) · erstes Spiel: **Fr 25.12.2026**
+Stand: 18.12.2026 (Spiel 1 und 2, Soundboard, Buzzer vorbereitet) · erstes Spiel: **Fr 25.12.2026**
 
 Eine spielbare Umfrage-Gameshow für die Familie: zwei Teams, ein Moderator (du), eine Tafel auf dem großen TV. Die Spielmechanik orientiert sich an der bekannten TV-Show. Name, Logo, Musik und Design sind eigen; es werden keine Elemente der Sendung übernommen.
 
@@ -130,9 +130,9 @@ Siegerbildschirm mit Endstand, Applaus und Konfetti.
   |---|---|---|
   | Hauptrunden | 5 Fragen | 5 Fragen |
   | Finale | 5 Fragen | 5 Fragen |
-  | Reserve (gemeinsam) | 6 Fragen, auch für „Frage tauschen“ und Stechen | |
+  | Reserve (gemeinsam) | 12 Fragen, auch für „Frage tauschen“ und Stechen; Spiel 1 nimmt sie von vorn, Spiel 2 von hinten | |
 
-  Insgesamt 26 Fragen.
+  Insgesamt 32 Fragen.
 - **Format:** eine JSON-Datei pro Fragensatz, mit Frage, Spickzettel und Antworten (Text, Punkte, „zählt auch“).
 - **Durchsehen:** Du bekommst eine lesbare Übersicht aller Fragen; Änderungswünsche sagst du mir.
 - **Hinweis:** Auf GitHub Pages sind die Dateien öffentlich abrufbar. Wer den Link kennt, könnte theoretisch spicken. Für ein Familienspiel ist das vertretbar.
@@ -156,7 +156,7 @@ Siegerbildschirm mit Endstand, Applaus und Konfetti.
 |---|---|
 | Do 17. / Fr 18.12. | ✅ **Technik-Test:** Tafel ↔ Pult über GitHub Pages zwischen iPhone und iPad; erster Test am TV per AirPlay |
 | bis So 20.12. | ✅ (17.12.) Hauptrunden spielbar (Pult, Tafel, Regeln, Rückgängig), Retro-Design Grundversion, Fragensatz 1 |
-| bis Mo 21.12. | ✅ (18.12.) Finale · offen: Sounds und Soundboard, Fragensatz 2 und Reserve, Fragenübersicht zum Durchsehen; Buzzer-Testseite und -Modul vorbereitet |
+| bis Mo 21.12. | ✅ (18.12.) Finale, Sounds und Soundboard, Fragensatz 2 und 12 Reservefragen, Fragenübersicht zum Durchsehen (`fragen.html`), Buzzer-Testseite (`buzzer.html`) und -Modul vorbereitet |
 | Di 22.12. | **Buzzer-Test** am Laptop; bei Erfolg Feinschliff des Moduls |
 | Mi 23.12. | **Generalprobe** am echten TV, mit Laptop-Variante, falls die Buzzer funktionieren; Fehler beheben, Spielname festlegen |
 | Do 24.12. | Puffer |
@@ -174,5 +174,5 @@ Siegerbildschirm mit Endstand, Applaus und Konfetti.
 | Buzz-Buzzer erst am 22.12. testbar | Modul vorab bauen; analog buzzern ist der Hauptplan, die Buzzer sind nur ein Bonus |
 | Für den Buzzer-Test wird ein Laptop mit Chrome gebraucht | Laptop für den 22.12. (und ggf. 25.12.) organisieren |
 | Eigenheiten der iPhone-Spiegelung (Nachrichten, Sperre, Safari-Leisten, Ton) | Checkliste in Abschnitt 2, Generalprobe am 23.12. |
-| Applaus/Lacher-Sounds | erzeugen oder freie Dateien, entscheiden beim Sound-Meilenstein |
+| Applaus/Lacher-Sounds | ✅ alles im Browser erzeugt (Applaus, Jubel, „Oooh“, Lacher); klingen sie bei der Generalprobe zu künstlich, später freie Dateien (CC0) |
 | Spielname | bis zur Generalprobe |

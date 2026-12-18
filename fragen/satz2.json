@@ -1,0 +1,141 @@
+{
+  "id": "satz2",
+  "title": "Spiel 2",
+  "reserveFromEnd": true,
+  "rounds": [
+    {
+      "id": "s2-r1",
+      "question": "Nenne etwas, das man zum Geschenke-Einpacken braucht.",
+      "hint": "Zum Aufwärmen. Wer schon mal um 23 Uhr an Heiligabend eingepackt hat, weiß: Das Klebeband ist immer gerade weg.",
+      "answers": [
+        { "text": "Geschenkpapier", "points": 35, "alt": ["Papier", "Packpapier", "Einpackpapier", "Zeitungspapier"] },
+        { "text": "Klebeband", "points": 26, "alt": ["Tesafilm", "Tesa", "Klebefilm", "Kleber"] },
+        { "text": "Schere", "points": 16, "alt": [] },
+        { "text": "Schleife", "points": 9, "alt": ["Geschenkband", "Band", "Kordel", "Bändchen"] },
+        { "text": "Anhänger", "points": 5, "alt": ["Namensschild", "Kärtchen", "Karte", "Etikett"] },
+        { "text": "Karton", "points": 4, "alt": ["Schachtel", "Geschenktüte", "Tüte", "Box"] },
+        { "text": "Geduld", "points": 2, "alt": ["Nerven", "Zeit", "gute Laune"] }
+      ]
+    },
+    {
+      "id": "s2-r2",
+      "question": "Nenne etwas, das Oma oder Opa an Weihnachten garantiert sagt.",
+      "hint": "Alle Großeltern im Raum dürfen jetzt ganz unschuldig gucken. Es zählt, was sinngemäß passt.",
+      "answers": [
+        { "text": "Esst doch noch was!", "points": 28, "alt": ["Iss noch was", "Nimm noch", "Es ist genug da", "Greif zu", "Hast du keinen Hunger?"] },
+        { "text": "Bist du groß geworden!", "points": 22, "alt": ["Du bist gewachsen", "Ihr werdet immer größer"] },
+        { "text": "Das war doch nicht nötig!", "points": 15, "alt": ["Das wär doch nicht nötig gewesen", "Ihr sollt doch nichts schenken", "Viel zu teuer"] },
+        { "text": "Früher war alles besser", "points": 11, "alt": ["Früher gab's mehr Schnee", "Früher war mehr Lametta", "Zu meiner Zeit …"] },
+        { "text": "Zieh dich warm an!", "points": 8, "alt": ["Zieh was Warmes an", "Mach die Tür zu, es zieht", "Es ist kalt draußen"] },
+        { "text": "Wie die Zeit vergeht!", "points": 6, "alt": ["Schon wieder ein Jahr vorbei", "Wo ist die Zeit hin?"] },
+        { "text": "Wann kommt ihr wieder?", "points": 4, "alt": ["Kommt bald wieder", "Ihr kommt ja so selten", "Besucht uns mal wieder"] }
+      ]
+    },
+    {
+      "id": "s2-r3",
+      "question": "Nenne ein Essen, das an kalten Wintertagen so richtig wärmt.",
+      "hint": "Achtung, Magenknurren! Die Küche bleibt trotzdem zu, bis die Runde vorbei ist.",
+      "answers": [
+        { "text": "Suppe", "points": 32, "alt": ["Eintopf", "Erbsensuppe", "Linsensuppe", "Kartoffelsuppe", "Hühnersuppe", "Nudelsuppe"] },
+        { "text": "Grünkohl", "points": 15, "alt": ["Grünkohl mit Pinkel", "Kohl", "Sauerkraut"] },
+        { "text": "Gulasch", "points": 13, "alt": ["Gulaschsuppe", "Ragout", "Rindergulasch"] },
+        { "text": "Nudeln", "points": 10, "alt": ["Spaghetti", "Lasagne", "Käsespätzle", "Spätzle", "Makkaroni"] },
+        { "text": "Kartoffelbrei", "points": 8, "alt": ["Püree", "Kartoffelpüree", "Stampfkartoffeln"] },
+        { "text": "Milchreis", "points": 7, "alt": ["Grießbrei", "Haferbrei", "Porridge"] },
+        { "text": "Pizza", "points": 5, "alt": [] },
+        { "text": "Chili con Carne", "points": 4, "alt": ["Chili"] }
+      ]
+    },
+    {
+      "id": "s2-r4",
+      "question": "Nenne etwas, das man nach den Feiertagen mit dem Weihnachtsbaum macht.",
+      "hint": "Doppelte Punkte! Manche Bäume stehen bis Ostern. Wir nennen keine Namen.",
+      "answers": [
+        { "text": "Wegwerfen", "points": 32, "alt": ["an die Straße stellen", "rausstellen", "abholen lassen", "entsorgen", "zur Sammelstelle bringen"] },
+        { "text": "Abschmücken", "points": 20, "alt": ["Schmuck abnehmen", "abräumen", "ausräumen"] },
+        { "text": "Verbrennen", "points": 14, "alt": ["Osterfeuer", "Lagerfeuer", "im Kamin verheizen", "Brennholz"] },
+        { "text": "Kleinschneiden", "points": 10, "alt": ["zersägen", "häckseln", "kompostieren"] },
+        { "text": "An Tiere verfüttern", "points": 8, "alt": ["Elefanten füttern", "an den Zoo geben", "Tierpark"] },
+        { "text": "Bis Ostern stehen lassen", "points": 6, "alt": ["stehen lassen", "vergessen", "gar nichts"] },
+        { "text": "Einpflanzen", "points": 4, "alt": ["in den Garten pflanzen", "wieder einpflanzen"] }
+      ]
+    },
+    {
+      "id": "s2-r5",
+      "question": "Nenne eine Sportart, die man im Winter macht.",
+      "hint": "Dreifache Punkte! Jetzt wird es sportlich. Sofa-Sportler dürfen trotzdem mitraten.",
+      "answers": [
+        { "text": "Skifahren", "points": 38, "alt": ["Ski", "Ski alpin", "Abfahrt", "Skilaufen"] },
+        { "text": "Schlittschuhlaufen", "points": 22, "alt": ["Eislaufen", "Schlittschuh", "Eiskunstlauf"] },
+        { "text": "Rodeln", "points": 14, "alt": ["Schlittenfahren", "Bob", "Bobfahren"] },
+        { "text": "Snowboarden", "points": 10, "alt": ["Snowboard"] },
+        { "text": "Langlauf", "points": 5, "alt": ["Skilanglauf", "Loipe"] },
+        { "text": "Eishockey", "points": 4, "alt": [] },
+        { "text": "Skispringen", "points": 3, "alt": ["Biathlon", "Schanze"] }
+      ]
+    }
+  ],
+  "finale": [
+    {
+      "id": "s2-f1",
+      "question": "Nenne einen Film, der an Weihnachten im Fernsehen läuft.",
+      "answers": [
+        { "text": "Aschenbrödel", "points": 38, "alt": ["Drei Haselnüsse für Aschenbrödel", "Drei Haselnüsse", "Aschenputtel"] },
+        { "text": "Kevin allein zu Haus", "points": 24, "alt": ["Kevin", "Kevin allein in New York", "Home Alone"] },
+        { "text": "Der kleine Lord", "points": 12, "alt": ["Kleiner Lord"] },
+        { "text": "Der Grinch", "points": 8, "alt": ["Grinch"] },
+        { "text": "Sissi", "points": 6, "alt": ["Sisi"] },
+        { "text": "Die Eiskönigin", "points": 5, "alt": ["Eiskönigin", "Frozen", "Elsa"] },
+        { "text": "Tatsächlich Liebe", "points": 4, "alt": ["Love Actually"] }
+      ]
+    },
+    {
+      "id": "s2-f2",
+      "question": "Nenne eine Zutat, die in Plätzchenteig kommt.",
+      "answers": [
+        { "text": "Mehl", "points": 32, "alt": ["Weizenmehl", "Dinkelmehl"] },
+        { "text": "Zucker", "points": 24, "alt": ["Puderzucker", "brauner Zucker"] },
+        { "text": "Butter", "points": 20, "alt": ["Margarine", "Fett"] },
+        { "text": "Eier", "points": 12, "alt": ["Ei", "Eigelb"] },
+        { "text": "Vanillezucker", "points": 5, "alt": ["Vanille"] },
+        { "text": "Backpulver", "points": 3, "alt": ["Natron", "Hefe"] }
+      ]
+    },
+    {
+      "id": "s2-f3",
+      "question": "Nenne ein Wort, das sich auf „Baum“ reimt.",
+      "answers": [
+        { "text": "Traum", "points": 36, "alt": ["Albtraum", "Tagtraum"] },
+        { "text": "Schaum", "points": 22, "alt": ["Badeschaum", "Milchschaum"] },
+        { "text": "Raum", "points": 16, "alt": ["Weltraum", "Wohnraum"] },
+        { "text": "Kaum", "points": 9, "alt": [] },
+        { "text": "Zaum", "points": 5, "alt": ["Zaumzeug"] },
+        { "text": "Saum", "points": 4, "alt": [] },
+        { "text": "Flaum", "points": 3, "alt": [] }
+      ]
+    },
+    {
+      "id": "s2-f4",
+      "question": "Nenne ein Tier, das in einer Weihnachtskrippe steht.",
+      "answers": [
+        { "text": "Esel", "points": 38, "alt": [] },
+        { "text": "Ochse", "points": 26, "alt": ["Rind", "Kuh", "Stier"] },
+        { "text": "Schaf", "points": 22, "alt": ["Schafe", "Lamm"] },
+        { "text": "Kamel", "points": 8, "alt": ["Dromedar"] },
+        { "text": "Ziege", "points": 2, "alt": ["Ziegen", "Zicklein"] }
+      ]
+    },
+    {
+      "id": "s2-f5",
+      "question": "Nenne einen Körperteil, der im Winter schnell kalt wird.",
+      "answers": [
+        { "text": "Hände", "points": 35, "alt": ["Finger", "Hand"] },
+        { "text": "Füße", "points": 28, "alt": ["Zehen", "Fuß"] },
+        { "text": "Nase", "points": 16, "alt": ["Nasenspitze"] },
+        { "text": "Ohren", "points": 12, "alt": ["Ohr"] },
+        { "text": "Wangen", "points": 4, "alt": ["Backen", "Gesicht"] },
+        { "text": "Po", "points": 2, "alt": ["Hintern", "Popo"] }
+      ]
+    }
+  ]
+}

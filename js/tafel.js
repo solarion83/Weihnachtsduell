@@ -6,6 +6,7 @@ import { createBoardLink, randomCode, isValidCode } from './sync.js';
 import { unlockAudio, audioState, play, SFX } from './sound.js';
 import { keepScreenOn, wakeLockActive, tryFullscreen, deviceLabel } from './device.js';
 import { VERSION } from './version.js';
+import { createBuzzers, loadTeams } from './buzz.js';
 
 const CODE_KEY = 'tafel-code';
 const $ = (id) => document.getElementById(id);
@@ -175,6 +176,7 @@ function sendInfo() {
       dpr: window.devicePixelRatio,
       audio: audioState(),
       wake: wakeLockActive(),
+      buzzers: buzzers ? buzzers.count : null,
       version: VERSION,
     },
   });
@@ -209,6 +211,7 @@ function render(v, replay) {
   document.title = `${v.gameName} · Tafel`;
 
   renderTitle(v);
+  updateBuzzers(v);
   if (v.screen === 'round' && v.round) renderRound(v, instant);
   if (v.screen === 'result') renderResult(v, instant);
   if (v.screen === 'finale' && v.finale) renderFinale(v, instant);
@@ -515,10 +518,75 @@ function renderFoot() {
 }
 setInterval(renderFoot, 1000);
 
+/* ---------- Buzz-Buzzer (nur Chrome am Laptop) ---------- */
+
+/*
+ * Im Duell gewinnt der erste Druck: Die Tafel schaltet seine Lampe an und meldet das
+ * Team ans Pult. Das Pult entscheidet (nimmt nur den ersten Druck pro Duell an) und
+ * schickt wie beim Antippen den Buzzer-Ton zurück. Ohne Buzzer ändert sich nichts.
+ */
+let buzzers = null;
+let buzzLock = null; // { key, at, buzzer }
+
+function duelOpen(v) {
+  const r = v && v.screen === 'round' && v.round;
+  return !!r && r.phase === 'duel' && r.buzz === null && !v.pause;
+}
+
+function onBuzzerPress({ buzzer }) {
+  if (buzzer < 0 || !duelOpen(view)) return;
+  const key = view.round.key;
+  if (buzzLock && buzzLock.key === key) return;
+  const team = loadTeams()[buzzer];
+  if (team !== 0 && team !== 1) return;
+  buzzLock = { key, at: Date.now(), buzzer };
+  buzzers.setLights([0, 1, 2, 3].map((i) => i === buzzer));
+  if (link) link.send({ type: 'buzz', team, buzzer });
+}
+
+function updateBuzzers(v) {
+  if (!buzzers) return;
+  const r = v.screen === 'round' && v.round;
+  const inDuel = !!r && r.phase === 'duel';
+  if (!inDuel || (buzzLock && buzzLock.key !== r.key)) {
+    if (buzzLock || buzzers.lights.some(Boolean)) buzzers.setLights([false, false, false, false]);
+    buzzLock = null;
+    return;
+  }
+  // Nach „Rückgängig“ ist das Duell wieder offen: neu scharf schalten
+  if (r.buzz === null && buzzLock && Date.now() - buzzLock.at > 1500) {
+    buzzLock = null;
+    buzzers.setLights([false, false, false, false]);
+  }
+}
+
+function setupBuzzers() {
+  if (!('hid' in navigator)) return; // iPhone/iPad: keine Buzzer
+  buzzers = createBuzzers({
+    onPress: onBuzzerPress,
+    onDevices: (list) => {
+      const info = $('buzzInfo');
+      info.hidden = false;
+      info.textContent = list.length ? `Buzzer: ${list.map((d) => d.label).join(', ')}` : 'Keine Buzzer verbunden.';
+      sendInfo();
+    },
+  });
+  const btn = $('buzzBtn');
+  btn.hidden = false;
+  btn.addEventListener('click', () => {
+    buzzers.requestHid().catch((e) => {
+      $('buzzInfo').hidden = false;
+      $('buzzInfo').textContent = e.message;
+    });
+  });
+  buzzers.autoConnect().catch(() => {});
+}
+
 /* ---------- Start ---------- */
 
 showCode();
 renderFoot();
+setupBuzzers();
 
 if (!window.Peer && !(window.peerjs && window.peerjs.Peer)) {
   const err = $('loadError');

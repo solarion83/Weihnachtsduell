@@ -1,0 +1,69 @@
+/* Buzzer-Testseite (Laptop, Chrome) */
+body.bz { max-width: 980px; margin: 0 auto; padding: 24px 20px 48px; line-height: 1.45; }
+.bz-head h1 { color: var(--gold); margin: 0 0 6px; }
+.bz-head p, .info { color: var(--muted); margin: 0 0 12px; }
+
+.card {
+  background: var(--bg-2);
+  border: 1px solid var(--bg-3);
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin: 16px 0;
+}
+.card h2 { margin: 0 0 10px; font-size: 15px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.btn {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bg-3);
+  color: var(--text);
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn.gold { background: var(--gold); color: var(--bg); }
+.btn.ghost { background: transparent; border: 2px solid var(--bg-3); }
+.btn.on { background: var(--red); color: #fff; }
+
+.devices { margin: 12px 0 0; padding-left: 20px; }
+.devices .none { color: var(--muted); list-style: none; margin-left: -20px; }
+
+.pads { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.pad { background: var(--bg); border-radius: 14px; padding: 12px; border: 3px solid transparent; transition: border-color 0.1s; }
+.pad.hit { border-color: var(--gold); }
+.pad.team-a { --team: var(--pink); }
+.pad.team-b { --team: var(--cyan); }
+.pad-title { display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
+.pad-title small { color: var(--team, var(--muted)); font-weight: 700; }
+.keys { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 10px 0; }
+.key {
+  width: 100%;
+  padding: 6px;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: 700;
+  opacity: 0.3;
+  color: #111;
+  transition: opacity 0.08s, transform 0.08s;
+}
+.key.big { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.key.down { opacity: 1; transform: scale(1.06); }
+.k0 { background: #ff2e3a; }
+.k1 { background: #3d8bff; }
+.k2 { background: #ff9f1c; }
+.k3 { background: #3ddc84; }
+.k4 { background: #ffd93c; }
+
+.race { font-size: 26px; font-weight: 800; }
+.race.win { color: var(--gold); }
+
+.teams { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.teams label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
+.teams select { font: inherit; padding: 8px; border-radius: 10px; background: var(--bg); color: var(--text); border: 2px solid var(--bg-3); }
+
+.raw { font-family: ui-monospace, Menlo, monospace; font-size: 13px; max-height: 260px; overflow: auto; margin: 0; padding-left: 0; list-style: none; }
+.raw li { padding: 2px 0; border-bottom: 1px solid var(--bg-3); white-space: pre; overflow-x: auto; }
+.raw time { color: var(--muted); margin-right: 8px; }
+.foot { color: var(--muted); font-size: 13px; }

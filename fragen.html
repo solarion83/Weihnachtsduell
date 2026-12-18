@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Fragenübersicht · Weihnachtsduell</title>
+  <link rel="stylesheet" href="css/fragen.css">
+  <script type="module" src="js/fragen.js"></script>
+</head>
+<body>
+  <header class="f-head">
+    <div>
+      <h1>Fragenübersicht</h1>
+      <p class="sub">Alle Fragen mit Antworten, Punkten, „zählt auch“ und Spickzettel. Nur für den Moderator, nicht auf dem TV zeigen.</p>
+    </div>
+    <div class="tools">
+      <label class="toggle"><input id="showAlt" type="checkbox" checked> „zählt auch“</label>
+      <label class="toggle"><input id="showHint" type="checkbox" checked> Spickzettel</label>
+      <button id="printBtn" type="button">Drucken</button>
+    </div>
+  </header>
+  <nav id="toc" class="toc"></nav>
+  <main id="content"><p class="loading">Lade Fragen …</p></main>
+  <footer id="foot" class="foot"></footer>
+</body>
+</html>

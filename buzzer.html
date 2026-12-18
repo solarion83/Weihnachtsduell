@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Buzzer-Test · Weihnachtsduell</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/buzzer.css">
+  <script type="module" src="js/buzzer-test.js"></script>
+</head>
+<body class="bz">
+  <header class="bz-head">
+    <h1>Buzzer-Test</h1>
+    <p>Für die Buzz!-Buzzer am Laptop, in Chrome. Erst die Buzzer per USB anstecken, dann „Buzzer verbinden“ klicken und im Chrome-Fenster das Gerät auswählen.</p>
+  </header>
+
+  <section class="card">
+    <h2>1 · Verbinden</h2>
+    <div class="row">
+      <button id="connectBtn" class="btn gold" type="button">Buzzer verbinden (WebHID)</button>
+      <span id="support" class="info"></span>
+    </div>
+    <ul id="devices" class="devices"><li class="none">Noch keine Buzzer verbunden.</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>2 · Knöpfe und Lampen</h2>
+    <p class="info">Jeder Druck leuchtet hier auf. Ein Klick auf „Lampe“ schaltet die rote Lampe am Buzzer.</p>
+    <div id="pads" class="pads"></div>
+    <div class="row">
+      <button id="allOn" class="btn" type="button">Alle Lampen an</button>
+      <button id="allOff" class="btn" type="button">Alle aus</button>
+      <button id="chase" class="btn" type="button">Lauflicht</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3 · Wer war schneller?</h2>
+    <p class="info">„Scharf schalten“, dann drücken zwei Leute gleichzeitig. Der erste Druck gewinnt, seine Lampe geht an. So arbeitet später auch die Tafel im Duell.</p>
+    <div class="row">
+      <button id="armBtn" class="btn gold" type="button">Scharf schalten</button>
+      <div id="raceResult" class="race">–</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>4 · Teams und Kalibrierung</h2>
+    <p class="info">Welcher Buzzer gehört zu welchem Team? Gilt für die Tafel auf diesem Laptop.</p>
+    <div id="teams" class="teams"></div>
+    <p class="info">Leuchtet beim Drücken der falsche Buzzer oder die falsche Farbe auf, einmal kalibrieren: nacheinander den <b>roten</b> Knopf von Buzzer 1, 2, 3 und 4 drücken.</p>
+    <div class="row">
+      <button id="calibBtn" class="btn" type="button">Kalibrieren</button>
+      <button id="calibReset" class="btn ghost" type="button">Standard</button>
+      <span id="calibInfo" class="info"></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>5 · Rohdaten</h2>
+    <p class="info">Alles, was ankommt, ungefiltert. Wenn etwas nicht klappt: hiervon ein Foto machen.</p>
+    <ol id="raw" class="raw"></ol>
+  </section>
+
+  <p id="foot" class="foot"></p>
+</body>
+</html>

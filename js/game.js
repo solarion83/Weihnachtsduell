@@ -57,8 +57,13 @@ export function prepareQuestion(q) {
   };
 }
 
+/**
+ * Nächste freie Reservefrage. Spiel 2 nimmt sie von hinten (reserveFromEnd im
+ * Fragensatz), damit bei zwei Partien in derselben Runde keine Frage doppelt kommt.
+ */
 function nextReserve(s, reserve) {
-  const list = (reserve && reserve.questions) || [];
+  const list = ((reserve && reserve.questions) || []).slice();
+  if (s.reserveFromEnd) list.reverse();
   const q = list.find((x) => !s.usedReserve.includes(x.id));
   if (q) s.usedReserve.push(q.id);
   return q || null;
@@ -108,6 +113,7 @@ export function newGame({ set, teamNames, gameName, finale = FINALE_DEFAULTS }) 
     pause: false,
     round: null,
     usedReserve: [],
+    reserveFromEnd: !!set.reserveFromEnd,
     winner: null,
     finaleSettings: { times: finale.times.slice(), target: finale.target },
     finale: null,
