@@ -39,6 +39,9 @@ export function newCueId() {
  * Ein Ereignis für die Tafel: Töne, großes X, Banner, Konfetti.
  * sounds: [[name, verzögerung in ms], …]
  */
+/** Fanfare mit Applaus, der auf dem Schlussakkord einsetzt (Rundenanfänge, Titelbild). */
+const OPENING = (applause = 'applause') => [['fanfare', 0], [applause, 1000]];
+
 function cue(s, sounds, extra = {}) {
   const list = !sounds ? [] : typeof sounds === 'string' ? [[sounds, 0]] : sounds;
   s.cue = { id: newCueId(), sounds: list, ...extra };
@@ -110,6 +113,7 @@ export function newGame({ set, teamNames, gameName, finale = FINALE_DEFAULTS }) 
     teams: teamNames.map((name) => ({ name, score: 0 })),
     multipliers: MULTIPLIERS.slice(MULTIPLIERS.length - rounds),
     screen: 'title',
+    walkIn: true, // Einlauf: Applaus (und Musik) ohne Ende, bis der Moderator ausblendet
     pause: false,
     round: null,
     usedReserve: [],
@@ -119,7 +123,7 @@ export function newGame({ set, teamNames, gameName, finale = FINALE_DEFAULTS }) 
     finale: null,
     cue: null,
   };
-  cue(s, [['fanfare', 0], ['applauseBig', 350]]);
+  cue(s, null); // Fanfare oder Musik und Applaus spielt die Tafel mit dem Einlauf
   return s;
 }
 
@@ -240,7 +244,14 @@ const ACTIONS = {
     if (s.screen === 'title') return false;
     s.screen = 'title';
     s.pause = false;
-    cue(s, [['fanfare', 0], ['applause', 350]]);
+    cue(s, OPENING());
+  },
+
+  /** Einlauf (Applaus ohne Ende, ggf. mit Musik) auf dem Titelbild an- oder ausschalten. */
+  toggleWalkIn(s) {
+    if (s.screen !== 'title') return false;
+    s.walkIn = !s.walkIn;
+    cue(s, null);
   },
 
   /** Vom Titelbild zurück zur laufenden Runde. */
@@ -257,7 +268,7 @@ const ACTIONS = {
     s.round = makeRound(set.rounds[index], index, s.multipliers[index]);
     s.screen = 'round';
     s.pause = false;
-    cue(s, 'fanfare');
+    cue(s, OPENING(s.round.mult > 1 ? 'applauseBig' : 'applause'));
   },
 
   showQuestion(s) {
@@ -365,7 +376,7 @@ const ACTIONS = {
     s.round = makeRound(q, roundCount(s), 1, true);
     s.screen = 'round';
     s.pause = false;
-    cue(s, 'fanfare');
+    cue(s, OPENING('applauseBig'));
   },
 
   tiebreakWin(s, { team }) {
@@ -429,7 +440,7 @@ const ACTIONS = {
     resetTimer(s.finale);
     s.screen = 'finale';
     s.pause = false;
-    cue(s, [['fanfare', 0], ['applause', 350]]);
+    cue(s, OPENING('applauseBig'));
   },
 
   finalePlayerReady(s) {
@@ -567,7 +578,7 @@ const ACTIONS = {
     f.cur = 0;
     f.step = 0;
     resetTimer(f);
-    cue(s, 'swoosh');
+    cue(s, [['swoosh', 0], ['applauseShort', 150]]); // Spieler 2 kommt herein
   },
 };
 
@@ -578,7 +589,9 @@ export function apply(state, type, payload = {}, ctx = {}) {
   const s = clone(state);
   s.cue = null;
   const ok = fn(s, payload, ctx);
-  return ok === false ? null : s;
+  if (ok === false) return null;
+  if (s.screen !== 'title') s.walkIn = false; // Einlauf endet mit dem Titelbild
+  return s;
 }
 
 /** Prüft, ob eine Aktion gerade möglich ist (für das Ausgrauen von Knöpfen). */
@@ -596,6 +609,7 @@ export function boardView(s) {
   const view = {
     screen: s.screen,
     pause: s.pause,
+    walkIn: s.screen === 'title' && !!s.walkIn,
     gameName: s.gameName,
     teams: s.teams.map((t) => ({ name: t.name, score: t.score })),
     cue: s.cue,

@@ -10,6 +10,6 @@ Ideen für spätere Ausbaustufen, nach dem ersten Spiel am 25.12.2026. Der Zeitp
 
 ## Musik
 
-- [ ] **Intromusik** zum Titelbild.
+- [x] **Intromusik** zum Titelbild: läuft mit dem Einlauf-Applaus, sobald `musik/intro.mp3` da ist (siehe [musik/README.md](musik/README.md)). Offen: die Musikdatei selbst.
 - [ ] **Pausenmusik** zum Pausenbild, leise im Hintergrund und am Pult an- und abschaltbar.
 - Hinweis: Nur eigene oder freie Musik (z. B. CC0), keine Titelmusik der TV-Sendung.

@@ -3,7 +3,7 @@
  * Sie kennt keine Lösungen, nur aufgedeckte Antworten.
  */
 import { createBoardLink, randomCode, isValidCode } from './sync.js';
-import { unlockAudio, audioState, play, SFX } from './sound.js';
+import { unlockAudio, audioState, play, SFX, startWalkIn, stopWalkIn, walkInRunning, musicState } from './sound.js';
 import { keepScreenOn, wakeLockActive, tryFullscreen, deviceLabel } from './device.js';
 import { VERSION } from './version.js';
 import { createBuzzers, loadTeams } from './buzz.js';
@@ -175,6 +175,7 @@ function sendInfo() {
       viewport: `${window.innerWidth}×${window.innerHeight}`,
       dpr: window.devicePixelRatio,
       audio: audioState(),
+      music: musicState(),
       wake: wakeLockActive(),
       buzzers: buzzers ? buzzers.count : null,
       version: VERSION,
@@ -211,6 +212,7 @@ function render(v, replay) {
   document.title = `${v.gameName} · Tafel`;
 
   renderTitle(v);
+  syncWalkIn(v, instant);
   updateBuzzers(v);
   if (v.screen === 'round' && v.round) renderRound(v, instant);
   if (v.screen === 'result') renderResult(v, instant);
@@ -226,6 +228,15 @@ function render(v, replay) {
     if (!replay) fireCue(cue);
   }
   renderFoot();
+}
+
+/** Einlauf auf dem Titelbild: läuft, solange das Pult ihn anlässt (nicht während der Pause). */
+function syncWalkIn(v, instant) {
+  const want = v.screen === 'title' && v.walkIn && !v.pause;
+  if (want && !walkInRunning()) startWalkIn({ intro: !instant });
+  // Beim Wechsel in eine Runde klingt der Applaus aus, bis der Rundenapplaus übernimmt;
+  // die Musik macht der Fanfare schneller Platz.
+  else if (!want && walkInRunning()) stopWalkIn(v.screen === 'title' ? 2.5 : 2.2, v.screen === 'title' ? 2.5 : 0.9);
 }
 
 function renderTitle(v) {

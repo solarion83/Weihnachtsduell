@@ -1,1 +1,1 @@
-export const VERSION = '0.4.0 · Spiel 2, Soundboard, Buzzer';
+export const VERSION = '0.4.1 · Einlauf mit Applaus';

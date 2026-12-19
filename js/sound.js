@@ -35,6 +35,7 @@ export function unlockAudio() {
   }
   if (ctx.state === 'suspended') ctx.resume();
   prepareAllApplause();
+  loadMusic();
 
   // Ein stiller Mini-Ton schaltet die Audioausgabe unter iOS frei.
   const buf = ctx.createBuffer(1, 1, 22050);
@@ -471,6 +472,25 @@ function reverb(input, sr, spread, wet) {
   return out;
 }
 
+/** Steigender Fingerpfiff mit etwas Luft, Spitze etwa 1. */
+function whistleSamples(sr, rnd = Math.random) {
+  const dur = 0.55 + rnd() * 0.45;
+  const n0 = Math.floor(dur * sr);
+  const f0 = 1500 + rnd() * 400;
+  const f1 = 2500 + rnd() * 500;
+  const out = new Float32Array(n0);
+  let phase = 0;
+  for (let n = 0; n < n0; n++) {
+    const t = n / sr;
+    const rise = Math.min(1, t / (dur * 0.35));
+    const freq = f0 + (f1 - f0) * (1 - (1 - rise) * (1 - rise)) + 25 * Math.sin(2 * Math.PI * 6 * t);
+    phase += (2 * Math.PI * freq) / sr;
+    const env = Math.min(1, t / 0.03) * Math.min(1, (dur - t) / 0.12);
+    out[n] = (Math.sin(phase) + (rnd() * 2 - 1) * 0.12) * env;
+  }
+  return out;
+}
+
 /** Rechnet einen Applaus aus. Gibt { left, right } als Float32Array zurück. */
 export function synthApplause(cfg, sr, rnd = Math.random) {
   const len = Math.floor(sr * (cfg.length + 1.3)); // Platz für den Nachhall
@@ -533,25 +553,15 @@ export function synthApplause(cfg, sr, rnd = Math.random) {
     }
   }
 
-  // 3) Pfiffe: steigender Fingerpfiff mit etwas Luft
+  // 3) Pfiffe
   for (let w = 0; w < cfg.whistles; w++) {
     const start = Math.floor(sr * (0.4 + rnd() * cfg.length * 0.45));
-    const dur = 0.55 + rnd() * 0.45;
-    const n0 = Math.floor(dur * sr);
-    const f0 = 1500 + rnd() * 400;
-    const f1 = 2500 + rnd() * 500;
+    const wh = whistleSamples(sr, rnd);
     const pan = rnd();
     const amp = clapLevel * (1.0 + rnd() * 0.6);
-    let phase = 0;
-    for (let n = 0; n < n0 && start + n < len; n++) {
-      const t = n / sr;
-      const rise = Math.min(1, t / (dur * 0.35));
-      const freq = f0 + (f1 - f0) * (1 - (1 - rise) * (1 - rise)) + 25 * Math.sin(2 * Math.PI * 6 * t);
-      phase += (2 * Math.PI * freq) / sr;
-      const env = Math.min(1, t / 0.03) * Math.min(1, (dur - t) / 0.12);
-      const v = (Math.sin(phase) + (rnd() * 2 - 1) * 0.12) * env * amp;
-      L[start + n] += v * Math.cos((pan * Math.PI) / 2);
-      R[start + n] += v * Math.sin((pan * Math.PI) / 2);
+    for (let n = 0; n < wh.length && start + n < len; n++) {
+      L[start + n] += wh[n] * amp * Math.cos((pan * Math.PI) / 2);
+      R[start + n] += wh[n] * amp * Math.sin((pan * Math.PI) / 2);
     }
   }
 
@@ -592,6 +602,7 @@ function prepareAllApplause() {
       if (!applauseReady[name]) applauseReady[name] = applauseBuffer(name);
     }, 400 + i * 250);
   });
+  setTimeout(() => { if (!loopReady) loopReady = makeLoop(); }, 1600);
 }
 
 function applause(name) {
@@ -616,6 +627,223 @@ function applause(name) {
   const now = { src, gain };
   applauseNow = now;
   src.onended = () => { if (applauseNow === now) applauseNow = null; };
+}
+
+/* ---------- Einlauf: Applaus ohne Ende, dazu die Intromusik ---------- */
+
+/*
+ * Beim Spielstart läuft auf dem Titelbild Applaus, bis der Moderator ihn am Pult
+ * ausblendet oder Runde 1 startet. Die Schleife ist so gerechnet, dass ihr Ende
+ * nahtlos in den Anfang übergeht. Pfiffe kommen zufällig obendrauf, damit sich
+ * nichts hörbar wiederholt. Liegt eine Musikdatei unter musik/, läuft sie mit.
+ */
+export const WALKIN = { people: 34, length: 16, rate: 5, level: 0.5, roar: 0.45 };
+const MUSIC_FILES = ['musik/intro.mp3', 'musik/intro.m4a'];
+
+/** Hängt das Signal an sich selbst an, filtert es und gibt den zweiten Durchlauf zurück (nahtlos). */
+function circular(data, fn) {
+  const twice = new Float32Array(data.length * 2);
+  twice.set(data);
+  twice.set(data, data.length);
+  const done = fn(twice) || twice;
+  return done.slice(data.length);
+}
+
+/** Applaus-Schleife: gleichmäßig dicht, ohne An- und Abschwellen, Ende passt an den Anfang. */
+export function synthApplauseLoop(cfg, sr, rnd = Math.random) {
+  const T = cfg.length;
+  const len = Math.floor(sr * T);
+  let L = new Float32Array(len);
+  let R = new Float32Array(len);
+  const clapMax = Math.floor(sr * 0.045);
+  const attack = Math.max(1, Math.floor(sr * 0.0005));
+  const noise = new Float32Array(sr);
+  for (let i = 0; i < noise.length; i++) noise[i] = rnd() * 2 - 1;
+  const env = new Float32Array(clapMax);
+
+  for (let p = 0; p < cfg.people; p++) {
+    const c = bandpassCoeffs(600 + rnd() * 1800, 1.2 + rnd() * 2.3, sr);
+    const decay = sr * (0.004 + rnd() * 0.007);
+    for (let n = 0; n < clapMax; n++) env[n] = Math.exp(-n / decay) * (n < attack ? n / attack : 1);
+    const snap = 0.15 + rnd() * 0.25;
+    const pan = rnd();
+    const near = 0.35 + rnd() * 0.65;
+    const gl = Math.cos((pan * Math.PI) / 2) * near;
+    const gr = Math.sin((pan * Math.PI) / 2) * near;
+    const period = 1 / (cfg.rate * (0.75 + rnd() * 0.5));
+    // Jede Person klatscht mal lauter, mal leiser; manche machen kurz Pause.
+    const waves = 1 + Math.floor(rnd() * 3);
+    const phase = rnd() * 2 * Math.PI;
+    const gap = rnd() < 0.5 ? { from: rnd() * T, len: 0.8 + rnd() * 2 } : null;
+    let t = rnd() * period;
+    while (t < T) {
+      let amp = (0.78 + 0.22 * Math.sin((2 * Math.PI * waves * t) / T + phase)) * (0.6 + rnd() * 0.4);
+      if (gap) {
+        const d = (((t - gap.from) % T) + T) % T;
+        if (d < gap.len) amp = 0;
+        else amp *= Math.min(1, Math.min(d - gap.len, T - d) / 0.4);
+      }
+      if (amp > 0) {
+        const start = Math.floor(t * sr);
+        const off = Math.floor(rnd() * (noise.length - clapMax));
+        let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+        for (let n = 0; n < clapMax; n++) {
+          const x = noise[off + n] * env[n];
+          const y = c.b0 * x + c.b2 * x2 - c.a1 * y1 - c.a2 * y2;
+          x2 = x1; x1 = x; y2 = y1; y1 = y;
+          const v = (y * 2.2 + x * snap) * amp;
+          const i = (start + n) % len;
+          L[i] += v * gl;
+          R[i] += v * gr;
+        }
+      }
+      t += period * (0.85 + rnd() * 0.3);
+    }
+  }
+
+  // Raunen, mit Wellen, die genau in die Schleifenlänge passen
+  const clapLevel = (rms(L, 0, len) + rms(R, 0, len)) / 2;
+  if (cfg.roar > 0 && clapLevel > 0) {
+    const ph = [rnd() * 6.3, rnd() * 6.3];
+    for (const ch of [L, R]) {
+      const raw = new Float32Array(len);
+      for (let n = 0; n < len; n++) raw[n] = rnd() * 2 - 1;
+      const roar = circular(raw, (d) => {
+        filterInPlace(d, bandpassCoeffs(650, 0.55, sr));
+        filterInPlace(d, bandpassCoeffs(1400, 0.7, sr));
+      });
+      const gain = (cfg.roar * clapLevel) / (rms(roar, 0, len) || 1);
+      for (let n = 0; n < len; n++) {
+        const t = n / sr;
+        const wobble = 1 + 0.25 * Math.sin((2 * Math.PI * 9 * t) / T + ph[0]) + 0.15 * Math.sin((2 * Math.PI * 26 * t) / T + ph[1]);
+        ch[n] += roar[n] * gain * wobble;
+      }
+    }
+  }
+
+  // Hall ebenfalls ringsum, damit der Nachhall vom Ende am Anfang weiterklingt
+  L = circular(L, (d) => reverb(d, sr, 0, 0.35));
+  R = circular(R, (d) => reverb(d, sr, 0.0011, 0.35));
+  let peak = 0;
+  for (let n = 0; n < len; n++) peak = Math.max(peak, Math.abs(L[n]), Math.abs(R[n]));
+  const norm = peak > 0 ? cfg.level / peak : 0;
+  for (let n = 0; n < len; n++) { L[n] *= norm; R[n] *= norm; }
+  return { left: L, right: R, clapLevel: clapLevel * norm };
+}
+
+let loopReady = null; // { buffer, clapLevel }
+let walk = null; // laufender Einlauf
+let music = null; // AudioBuffer der Intromusik
+let musicStatus = 'unbekannt';
+
+function makeLoop() {
+  const { left, right, clapLevel } = synthApplauseLoop(WALKIN, ctx.sampleRate);
+  const buffer = ctx.createBuffer(2, left.length, ctx.sampleRate);
+  buffer.getChannelData(0).set(left);
+  buffer.getChannelData(1).set(right);
+  return { buffer, clapLevel };
+}
+
+async function loadMusic() {
+  if (musicStatus !== 'unbekannt') return;
+  musicStatus = 'lädt';
+  for (const url of MUSIC_FILES) {
+    try {
+      const res = await fetch(url, { cache: 'no-cache' });
+      if (!res.ok) continue;
+      const data = await res.arrayBuffer();
+      music = await new Promise((ok, fail) => ctx.decodeAudioData(data, ok, fail));
+      musicStatus = 'da';
+      return;
+    } catch (e) { /* nächste Datei probieren */ }
+  }
+  musicStatus = 'keine';
+}
+
+/** 'da', 'keine', 'lädt' oder 'unbekannt' (Ton noch nicht freigeschaltet). */
+export function musicState() {
+  return musicStatus;
+}
+
+export function walkInRunning() {
+  return !!walk;
+}
+
+/** Einlauf starten. intro: mit Fanfare, falls es keine Musik gibt (nicht beim Wiederverbinden). */
+export function startWalkIn({ intro = true } = {}) {
+  if (!ready() || walk) return;
+  if (!loopReady) loopReady = makeLoop();
+  const { buffer, clapLevel } = loopReady;
+  const t = ctx.currentTime;
+  const withMusic = !!music;
+
+  const appl = ctx.createBufferSource();
+  appl.buffer = buffer;
+  appl.loop = true;
+  const ag = ctx.createGain();
+  const level = withMusic ? 0.55 : 1;
+  ag.gain.setValueAtTime(0.0001, t);
+  ag.gain.exponentialRampToValueAtTime(level, t + 0.8);
+  appl.connect(ag).connect(out);
+  appl.start(t, Math.random() * buffer.duration);
+
+  let mus = null;
+  let mg = null;
+  if (withMusic) {
+    mus = ctx.createBufferSource();
+    mus.buffer = music;
+    mus.loop = true;
+    mg = ctx.createGain();
+    mg.gain.setValueAtTime(0.0001, t);
+    mg.gain.exponentialRampToValueAtTime(0.85, t + 0.6);
+    mus.connect(mg).connect(out);
+    mus.start(t);
+  } else if (intro) {
+    fanfare();
+  }
+
+  const w = { appl, ag, mus, mg, timer: null };
+  walk = w;
+
+  // Ab und zu ein Pfiff aus dem Publikum
+  const whistle = () => {
+    if (walk !== w) return;
+    const wh = whistleSamples(ctx.sampleRate);
+    const buf = ctx.createBuffer(1, wh.length, ctx.sampleRate);
+    buf.getChannelData(0).set(wh);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const g = ctx.createGain();
+    g.gain.value = clapLevel * (1.0 + Math.random() * 0.6) * level;
+    let node = src.connect(g);
+    if (ctx.createStereoPanner) {
+      const pan = ctx.createStereoPanner();
+      pan.pan.value = Math.random() * 1.6 - 0.8;
+      node = node.connect(pan);
+    }
+    node.connect(out);
+    src.start();
+    w.timer = setTimeout(whistle, 2500 + Math.random() * 5500);
+  };
+  w.timer = setTimeout(whistle, 900 + Math.random() * 1500);
+}
+
+/** Einlauf ausblenden (Sekunden); die Musik darf schneller weg sein als der Applaus. */
+export function stopWalkIn(fade = 2.5, musicFade = fade) {
+  if (!walk) return;
+  const w = walk;
+  walk = null;
+  clearTimeout(w.timer);
+  const t = ctx.currentTime;
+  for (const [src, g, f] of [[w.appl, w.ag, fade], [w.mus, w.mg, musicFade]]) {
+    if (!src) continue;
+    g.gain.cancelScheduledValues(t);
+    g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), t);
+    g.gain.linearRampToValueAtTime(0.0001, t + f);
+    src.stop(t + f + 0.1);
+  }
+  // Nächstes Mal eine frische Schleife
+  setTimeout(() => { loopReady = makeLoop(); }, (fade + 1) * 1000);
 }
 
 /* ---------- Publikum: Stimmen („Oooh“, Lachen, Jubel) ---------- */
@@ -729,6 +957,7 @@ function cheer() {
 
 /** Alles, was gerade klingt, sanft ausblenden (Soundboard: „Stille“). */
 function stopAll() {
+  stopWalkIn(0.3);
   const old = out;
   const t = ctx.currentTime;
   old.gain.setValueAtTime(old.gain.value, t);

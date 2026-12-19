@@ -37,7 +37,9 @@ Immer möglich: **Rückgängig** (oben), Punkte „ändern“, Teamnamen antippe
 
 **Soundboard** (unter „Extras“): Trommelwirbel, Tusch, Fanfare, Applaus, Großer Applaus, Jubel, „Oooh“, Lacher, Ding, Fehler und „Stille“ (blendet alles aus, was gerade klingt). Die Klänge laufen nur auf der Tafel und sind kein Spielzug.
 
-Applaus kommt von selbst: beim Spielstart, wenn ein Team den Topf bekommt, beim Endstand, zum Finale, wenn Spieler 1 fertig aufgedeckt ist, und am Ende des Finales (bei „knapp vorbei“ etwas verhaltener).
+**Einlauf:** Nach „Neues Spiel“ läuft auf dem Titelbild Applaus ohne Ende, wie beim Einlaufen in einer Fernsehshow, und, falls vorhanden, die Musik aus [musik/](musik/README.md). „Einlauf ausblenden“ am Pult blendet beides aus, bevor du sprichst. „Runde 1 starten“ tut das ebenfalls. Mit „Einlauf starten“ kommt er auf dem Titelbild jederzeit wieder.
+
+Applaus kommt außerdem von selbst: zu jedem Rundenanfang mit der Fanfare (bei doppelten und dreifachen Punkten, im Stechen und zum Finale großer Applaus), wenn ein Team den Topf bekommt, beim Endstand, wenn Spieler 1 fertig aufgedeckt ist, wenn Spieler 2 hereinkommt, und am Ende des Finales (bei „knapp vorbei“ etwas verhaltener). Beim Start von Runde 1 klingt der Einlauf-Applaus aus, während der Rundenapplaus einsetzt.
 
 ## Finale am Pult
 

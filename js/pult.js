@@ -199,12 +199,14 @@ function onMessage(msg) {
   const i = msg.info;
   $('boardInfo').innerHTML =
     `Tafel: <b>${esc(i.device)}</b>, Bild <b>${esc(i.viewport)}</b> @${esc(i.dpr)}x, ` +
-    `Ton <b>${esc(i.audio)}</b>, wach <b>${i.wake ? 'ja' : 'nein'}</b>` +
+    `Ton <b>${esc(i.audio)}</b>${i.music ? `, Musik <b>${esc(MUSIC_TEXT[i.music] || i.music)}</b>` : ''}, wach <b>${i.wake ? 'ja' : 'nein'}</b>` +
     `${typeof i.buzzers === 'number' ? `, Buzzer <b>${i.buzzers ? 'verbunden' : 'keine'}</b>` : ''}, Version ${esc(i.version)}`;
   const warn = $('tafelWarn');
   warn.hidden = i.audio === 'running';
   warn.textContent = 'Tafel: Ton aus – dort einmal tippen';
 }
+
+const MUSIC_TEXT = { da: 'da', keine: 'keine Datei', 'lädt': 'lädt …', unbekannt: '–' };
 
 /** Buzz-Buzzer an der Tafel: Der erste Druck im Duell zählt wie „Wer war schneller?“. */
 function onBuzzer(msg) {
@@ -319,10 +321,15 @@ function renderActions(r) {
   const T = (t) => state.teams[t].name;
 
   if (state.screen === 'title') {
-    help.textContent = '';
-    box.innerHTML = state.finale || state.round
+    help.textContent = state.walkIn
+      ? 'Einlauf läuft: Applaus ohne Ende (mit Musik, falls vorhanden). Ausblenden, bevor du sprichst.'
+      : '';
+    const walk = state.walkIn
+      ? '<button class="btn" data-act="toggleWalkIn" type="button">🔉 Einlauf ausblenden</button>'
+      : '<button class="btn" data-act="toggleWalkIn" type="button">🎵 Einlauf starten (Applaus + Musik)</button>';
+    box.innerHTML = walk + (state.finale || state.round
       ? `<button class="btn gold big" data-act="resumeRound" type="button">Zurück zum Spiel</button>`
-      : `<button class="btn gold big" data-act="startRound" data-index="0" type="button">Runde 1 starten</button>`;
+      : `<button class="btn gold big" data-act="startRound" data-index="0" type="button">Runde 1 starten</button>`);
     return;
   }
   if (state.screen === 'result') {
