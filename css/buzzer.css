@@ -51,10 +51,10 @@ body.bz { max-width: 980px; margin: 0 auto; padding: 24px 20px 48px; line-height
 .key.big { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
 .key.down { opacity: 1; transform: scale(1.06); }
 .k0 { background: #ff2e3a; }
-.k1 { background: #3d8bff; }
-.k2 { background: #ff9f1c; }
-.k3 { background: #3ddc84; }
-.k4 { background: #ffd93c; }
+.k1 { background: #ffd93c; }
+.k2 { background: #3ddc84; }
+.k3 { background: #ff9f1c; }
+.k4 { background: #3d8bff; }
 
 .race { font-size: 26px; font-weight: 800; }
 .race.win { color: var(--gold); }

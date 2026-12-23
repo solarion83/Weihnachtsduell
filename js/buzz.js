@@ -7,23 +7,26 @@
  *
  * Bekanntes Protokoll (ein Empfänger für bis zu 4 Buzzer, je 5 Knöpfe):
  *  - Eingabe: 5 Bytes, die Knöpfe stehen ab Byte 2 als 20 Bits (niedrigstes Bit zuerst).
- *    Buzzer n belegt die Bits 5n … 5n+4 in der Reihenfolge rot, blau, orange, grün, gelb.
+ *    Buzzer n belegt die Bits 5n … 5n+4 in der Reihenfolge rot, gelb, grün, orange, blau.
  *  - Lampen: Ausgabebericht 0 mit [0x00, L1, L2, L3, L4, 0x00, 0x00], 0xFF = an.
  *
- * Weil das erst am 22.12. mit echter Hardware geprüft werden kann, gibt es eine
- * Kalibrierung: Man drückt nacheinander den roten Knopf jedes Buzzers, das Modul
- * merkt sich, welches Bit dazu gehört. Die übrigen vier Knöpfe liegen direkt dahinter.
+ * Mit kabellosen Buzzern geprüft (23.12.). Falls andere abweichen, gibt es eine
+ * Kalibrierung: Die Lampen gehen nacheinander an, und man drückt jeweils den roten Knopf
+ * des leuchtenden Buzzers. So gehören Knopf und Lampe sicher zum selben Buzzer. Das Modul
+ * merkt sich das Bit des roten Knopfs, die übrigen vier Knöpfe liegen direkt dahinter.
  */
 
 export const DEVICE_FILTERS = [
   { vendorId: 0x054c, productId: 0x0002 }, // Buzz! kabelgebunden
   { vendorId: 0x054c, productId: 0x1000 }, // Buzz! kabellos (Empfänger)
 ];
-export const BUTTONS = ['rot', 'blau', 'orange', 'grün', 'gelb'];
+export const BUTTONS = ['rot', 'gelb', 'grün', 'orange', 'blau'];
+export const RED = 0; // nur der rote Knopf zählt im Duell
 export const BUZZERS = 4;
 
 const CALIB_KEY = 'buzz-calibration';
 const TEAMS_KEY = 'buzz-teams';
+const LIGHT_REPEATS = [100, 300, 800]; // ms, Lampenbefehl wiederholen
 const BIT_OFFSET = 2; // erste Byte-Position mit Knopf-Bits
 
 const hex = (n) => n.toString(16).padStart(4, '0');
@@ -41,7 +44,7 @@ export function reportBits(bytes, offset = BIT_OFFSET) {
 export function loadCalibration() {
   try {
     const c = JSON.parse(localStorage.getItem(CALIB_KEY));
-    if (Array.isArray(c) && c.length === BUZZERS && c.every(Number.isInteger)) return c;
+    if (Array.isArray(c) && c.length === BUZZERS && c.every(Number.isInteger) && new Set(c).size === BUZZERS) return c;
   } catch (e) { /* Standard */ }
   return [0, 5, 10, 15];
 }
@@ -83,6 +86,7 @@ export function createBuzzers({ onPress = () => {}, onRaw = () => {}, onDevices 
   const pads = new Map(); // Gamepad-Index → { id, buttons }
   let reds = loadCalibration();
   let lights = [false, false, false, false];
+  let lightTimers = [];
   let polling = false;
 
   const hasHid = typeof navigator !== 'undefined' && 'hid' in navigator;
@@ -159,9 +163,18 @@ export function createBuzzers({ onPress = () => {}, onRaw = () => {}, onDevices 
     });
   }
 
-  /** Lampen schalten: Liste mit 4 Werten true/false. */
+  /**
+   * Lampen schalten: Liste mit 4 Werten true/false. Der Befehl wird kurz danach
+   * wiederholt, falls er bei kabellosen Buzzern unterwegs verloren geht.
+   */
   async function setLights(next) {
     lights = next.slice(0, BUZZERS);
+    lightTimers.forEach(clearTimeout);
+    lightTimers = LIGHT_REPEATS.map((ms) => setTimeout(sendLights, ms));
+    await sendLights();
+  }
+
+  async function sendLights() {
     const data = new Uint8Array([0x00, ...lights.map((on) => (on ? 0xff : 0x00)), 0x00, 0x00]);
     for (const d of hidDevices) {
       try { await d.sendReport(0, data); } catch (e) { console.warn('Lampen', e); }

@@ -6,7 +6,7 @@ import { createBoardLink, randomCode, isValidCode } from './sync.js';
 import { unlockAudio, audioState, play, SFX, startWalkIn, stopWalkIn, walkInRunning, musicState } from './sound.js';
 import { keepScreenOn, wakeLockActive, tryFullscreen, deviceLabel } from './device.js';
 import { VERSION } from './version.js';
-import { createBuzzers, loadTeams } from './buzz.js';
+import { createBuzzers, loadTeams, RED } from './buzz.js';
 
 const CODE_KEY = 'tafel-code';
 const $ = (id) => document.getElementById(id);
@@ -532,7 +532,7 @@ setInterval(renderFoot, 1000);
 /* ---------- Buzz-Buzzer (nur Chrome am Laptop) ---------- */
 
 /*
- * Im Duell gewinnt der erste Druck: Die Tafel schaltet seine Lampe an und meldet das
+ * Im Duell gewinnt der erste Druck auf einen roten Knopf (die farbigen zählen nicht): Die Tafel schaltet seine Lampe an und meldet das
  * Team ans Pult. Das Pult entscheidet (nimmt nur den ersten Druck pro Duell an) und
  * schickt wie beim Antippen den Buzzer-Ton zurück. Ohne Buzzer ändert sich nichts.
  */
@@ -544,8 +544,8 @@ function duelOpen(v) {
   return !!r && r.phase === 'duel' && r.buzz === null && !v.pause;
 }
 
-function onBuzzerPress({ buzzer }) {
-  if (buzzer < 0 || !duelOpen(view)) return;
+function onBuzzerPress({ buzzer, button }) {
+  if (buzzer < 0 || button !== RED || !duelOpen(view)) return;
   const key = view.round.key;
   if (buzzLock && buzzLock.key === key) return;
   const team = loadTeams()[buzzer];

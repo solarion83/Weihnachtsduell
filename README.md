@@ -63,9 +63,9 @@ Die Reservefragen dienen für „Frage tauschen“ und das Stechen. Spiel 1 nimm
 
 Nur mit Laptop und Chrome: Der Laptop hängt per HDMI am TV und ist die Tafel, die Buzzer stecken per USB am Laptop.
 
-1. [buzzer.html](buzzer.html) öffnen, „Buzzer verbinden“ klicken und das Gerät auswählen. Jeder Druck leuchtet auf, die Lampen lassen sich schalten, „Wer war schneller?“ lässt sich ausprobieren. Bei falscher Zuordnung einmal „Kalibrieren“. Hier wird auch festgelegt, welcher Buzzer zu welchem Team gehört (Standard: 1 und 3 Team 1, 2 und 4 Team 2).
+1. [buzzer.html](buzzer.html) öffnen, „Buzzer verbinden“ klicken und das Gerät auswählen. Jeder Druck leuchtet auf, die Lampen lassen sich schalten, „Wer war schneller?“ lässt sich ausprobieren. Bei falscher Zuordnung einmal „Kalibrieren“ und jeweils den roten Knopf am leuchtenden Buzzer drücken. Hier wird auch festgelegt, welcher Buzzer zu welchem Team gehört (Standard: 1 und 3 Team 1, 2 und 4 Team 2).
 2. Danach `tafel.html` auf dem Laptop öffnen. Bekannte Buzzer verbinden sich von selbst, sonst im Startbild „Buzz-Buzzer verbinden“.
-3. Im Duell gewinnt der erste Druck: Seine Lampe geht an, und das Pult übernimmt das Team wie beim Antippen unter „Wer war schneller?“. Am Pult steht unter „Einstellungen“ „Buzzer verbunden“.
+3. Im Duell gewinnt der erste Druck auf einen roten Knopf (die farbigen Knöpfe zählen nicht): Seine Lampe geht an, und das Pult übernimmt das Team wie beim Antippen unter „Wer war schneller?“. Am Pult steht unter „Einstellungen“ „Buzzer verbunden“.
 
 Ohne Buzzer läuft alles wie bisher. Das Antippen am Pult funktioniert immer, auch zusätzlich.
 

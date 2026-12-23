@@ -1,6 +1,6 @@
 /* Buzzer-Testseite: zeigt alle Eingaben roh an, schaltet Lampen, testet „Wer war schneller?“. */
 import {
-  createBuzzers, BUTTONS, BUZZERS, loadCalibration, saveCalibration, loadTeams, saveTeams,
+  createBuzzers, BUTTONS, BUZZERS, RED, loadCalibration, saveCalibration, loadTeams, saveTeams,
 } from './buzz.js';
 import { VERSION } from './version.js';
 
@@ -83,6 +83,8 @@ const buzz = createBuzzers({
   },
   onPress({ buzzer, button, bit, source }) {
     if (calib) {
+      // Nur rote Knöpfe, und jeder Buzzer nur einmal (HID und Gamepad melden denselben Druck)
+      if (bit % BUTTONS.length !== RED || calib.reds.includes(bit)) return;
       calib.reds[calib.step] = bit;
       calib.step += 1;
       if (calib.step >= BUZZERS) {
@@ -90,8 +92,9 @@ const buzz = createBuzzers({
         buzz.setCalibration(calib.reds);
         $('calibInfo').textContent = `Gespeichert: rote Knöpfe auf Bit ${calib.reds.join(', ')}.`;
         calib = null;
+        setLamps([false, false, false, false]);
       } else {
-        $('calibInfo').textContent = `Jetzt den roten Knopf von Buzzer ${calib.step + 1} drücken …`;
+        showCalibStep();
       }
       return;
     }
@@ -100,7 +103,7 @@ const buzz = createBuzzers({
       return;
     }
     flash(buzzer, button);
-    if (race && !race.done) {
+    if (race && !race.done && button === RED) {
       race.done = true;
       const ms = Math.round(performance.now() - race.armedAt);
       const team = teams[buzzer] >= 0 ? ` (${TEAM_NAMES[teams[buzzer]]})` : '';
@@ -173,13 +176,22 @@ $('armBtn').addEventListener('click', () => {
 });
 
 $('calibBtn').addEventListener('click', () => {
+  stopChase();
+  race = null;
   calib = { step: 0, reds: [] };
-  $('calibInfo').textContent = 'Jetzt den roten Knopf von Buzzer 1 drücken …';
+  showCalibStep();
 });
+
+/** Lampe des nächsten Buzzers an: Wer leuchtet, wird gedrückt. */
+function showCalibStep() {
+  setLamps(lamps.map((_, i) => i === calib.step));
+  $('calibInfo').textContent = `${calib.step + 1} von ${BUZZERS}: Jetzt den roten Knopf am leuchtenden Buzzer drücken …`;
+}
 $('calibReset').addEventListener('click', () => {
   saveCalibration(null);
   buzz.setCalibration(null);
   calib = null;
+  setLamps([false, false, false, false]);
   $('calibInfo').textContent = `Standard: rote Knöpfe auf Bit ${loadCalibration().join(', ')}.`;
 });
 
