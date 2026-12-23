@@ -200,6 +200,7 @@ function onMessage(msg) {
   $('boardInfo').innerHTML =
     `Tafel: <b>${esc(i.device)}</b>, Bild <b>${esc(i.viewport)}</b> @${esc(i.dpr)}x, ` +
     `Ton <b>${esc(i.audio)}</b>${i.music ? `, Musik <b>${esc(MUSIC_TEXT[i.music] || i.music)}</b>` : ''}, wach <b>${i.wake ? 'ja' : 'nein'}</b>` +
+    `${i.ownSounds ? `, eigene Sounds <b>${Number(i.ownSounds)}</b>` : ''}` +
     `${typeof i.buzzers === 'number' ? `, Buzzer <b>${i.buzzers ? 'verbunden' : 'keine'}</b>` : ''}, Version ${esc(i.version)}`;
   const warn = $('tafelWarn');
   warn.hidden = i.audio === 'running';

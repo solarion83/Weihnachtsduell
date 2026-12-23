@@ -1,9 +1,12 @@
 /*
  * Soundeffekte, im Browser erzeugt (Web Audio), ohne Audiodateien.
+ * Im Soundeditor (sounds.html) lassen sich einzelne Töne durch eigene Dateien ersetzen.
  *
  * iOS gibt Ton erst nach einer Berührung frei: unlockAudio() muss deshalb
  * direkt in einem Klick-/Tipp-Handler aufgerufen werden.
  */
+
+import { loadSounds, onChange } from './sound-store.js';
 
 let ctx = null;
 let master = null; // Gesamtlautstärke → Kompressor → Lautsprecher
@@ -36,6 +39,11 @@ export function unlockAudio() {
   if (ctx.state === 'suspended') ctx.resume();
   prepareAllApplause();
   loadMusic();
+  if (!customsLoaded) {
+    customsLoaded = true;
+    reloadCustomSounds();
+    onChange(reloadCustomSounds);
+  }
 
   // Ein stiller Mini-Ton schaltet die Audioausgabe unter iOS frei.
   const buf = ctx.createBuffer(1, 1, 22050);
@@ -762,7 +770,7 @@ async function loadMusic() {
 
 /** 'da', 'keine', 'lädt' oder 'unbekannt' (Ton noch nicht freigeschaltet). */
 export function musicState() {
-  return musicStatus;
+  return customBuffer('intro') ? 'da' : musicStatus;
 }
 
 export function walkInRunning() {
@@ -775,7 +783,9 @@ export function startWalkIn({ intro = true } = {}) {
   if (!loopReady) loopReady = makeLoop();
   const { buffer, clapLevel } = loopReady;
   const t = ctx.currentTime;
-  const withMusic = !!music;
+  const tune = customBuffer('intro') || music;
+  const tuneVolume = volumeOf('intro');
+  const withMusic = !!tune && tuneVolume > 0;
 
   const appl = ctx.createBufferSource();
   appl.buffer = buffer;
@@ -791,15 +801,15 @@ export function startWalkIn({ intro = true } = {}) {
   let mg = null;
   if (withMusic) {
     mus = ctx.createBufferSource();
-    mus.buffer = music;
+    mus.buffer = tune;
     mus.loop = true;
     mg = ctx.createGain();
     mg.gain.setValueAtTime(0.0001, t);
-    mg.gain.exponentialRampToValueAtTime(0.85, t + 0.6);
+    mg.gain.exponentialRampToValueAtTime(0.85 * tuneVolume, t + 0.6);
     mus.connect(mg).connect(out);
     mus.start(t);
-  } else if (intro) {
-    fanfare();
+  } else if (intro && !tune) {
+    play('fanfare');
   }
 
   const w = { appl, ag, mus, mg, timer: null };
@@ -967,7 +977,83 @@ function stopAll() {
   applauseNow = null;
 }
 
+/* ---------- Eigene Dateien und Lautstärken aus dem Soundeditor ---------- */
+
+let customs = {}; // Name → { volume, buffer }
+let customsLoaded = false;
+let reloadSeq = 0;
+const filesPlaying = {}; // Name → laufende Datei
+
+const customBuffer = (name) => (customs[name] && customs[name].buffer) || null;
+const volumeOf = (name) => (customs[name] ? customs[name].volume : 1);
+
+/** Wie viele Ereignisse gerade eine eigene Datei haben. */
+export const customCount = () => Object.values(customs).filter((c) => c.buffer).length;
+
+export function decodeAudio(data) {
+  // decodeAudioData leert den übergebenen Puffer, deshalb eine Kopie
+  return new Promise((ok, fail) => ctx.decodeAudioData(data.slice(0), ok, fail));
+}
+
+export function setCustomSound(name, volume, buffer) {
+  customs[name] = { volume, buffer };
+}
+
+/** Lädt alles aus dem Speicher. Was sich nicht abspielen lässt, bleibt beim eingebauten Ton. */
+export async function reloadCustomSounds() {
+  reloadSeq += 1;
+  const seq = reloadSeq;
+  const next = {};
+  try {
+    await Promise.all((await loadSounds()).map(async (e) => {
+      let buffer = null;
+      if (e.data) {
+        try { buffer = await decodeAudio(e.data); } catch (err) { console.warn('Eigener Sound defekt:', e.name, err); }
+      }
+      next[e.name] = { volume: e.volume, buffer };
+    }));
+  } catch (e) {
+    console.warn('Eigene Sounds nicht lesbar', e);
+    return;
+  }
+  if (seq === reloadSeq) customs = next;
+}
+
+function playBuffer(name, buffer) {
+  const t = ctx.currentTime;
+  const before = filesPlaying[name];
+  if (before) {
+    before.g.gain.setValueAtTime(1, t);
+    before.g.gain.linearRampToValueAtTime(0.0001, t + 0.05);
+    before.src.stop(t + 0.06);
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  const g = ctx.createGain();
+  src.connect(g).connect(out);
+  src.start(t);
+  const now = { src, g };
+  filesPlaying[name] = now;
+  src.onended = () => { if (filesPlaying[name] === now) delete filesPlaying[name]; };
+}
+
+/** Lässt fn in einen eigenen Regler spielen statt direkt in den Bus. */
+function atVolume(volume, fn) {
+  const bus = out;
+  const busRoom = room;
+  const g = ctx.createGain();
+  g.gain.value = volume;
+  g.connect(bus);
+  out = g;
+  room = null;
+  try { fn(); } finally {
+    out = bus;
+    room = busRoom;
+  }
+}
+
 const SOUNDS = {
+  intro: () => { if (music) playBuffer('intro', music); }, // nur zum Anhören im Editor
   ding, wrong, fanfare, swoosh, buzz, select, rest, tusch, tick, timeup, zero, double,
   drumroll, ooh, laugh, cheer, stop: stopAll,
   applause: () => applause('applause'),
@@ -995,5 +1081,15 @@ export const SFX = SOUNDBOARD.map(([name]) => name);
 export function play(name, option) {
   if (!ready()) return;
   const fn = SOUNDS[name];
-  if (fn) fn(option);
+  if (!fn) return;
+  if (name === 'stop') {
+    fn();
+    return;
+  }
+  const volume = volumeOf(name);
+  if (volume <= 0) return;
+  const buffer = customBuffer(name);
+  const start = buffer ? () => playBuffer(name, buffer) : () => fn(option);
+  if (volume === 1) start();
+  else atVolume(volume, start);
 }

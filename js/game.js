@@ -345,7 +345,7 @@ const ACTIONS = {
     if (allOpen(r)) {
       award(s, team);
     } else {
-      cue(s, 'select', { banner: `Spielrecht: ${s.teams[team].name}` });
+      cue(s, [['select', 0], ['applauseShort', 250]], { banner: `Spielrecht: ${s.teams[team].name}` });
     }
   },
 

@@ -8,6 +8,7 @@ Aktueller Stand: **Spiel 1 und Spiel 2 spielbar** (5 Runden, Klauen, doppelte un
 - Pult: https://solarion83.github.io/Weihnachtsduell/pult.html
 - Fragenübersicht zum Durchsehen und Drucken: https://solarion83.github.io/Weihnachtsduell/fragen.html
 - Buzzer-Test (Chrome am Laptop): https://solarion83.github.io/Weihnachtsduell/buzzer.html
+- Soundeditor (auf dem Tafel-Gerät): https://solarion83.github.io/Weihnachtsduell/sounds.html
 
 ## Aufbau
 
@@ -39,7 +40,7 @@ Immer möglich: **Rückgängig** (oben), Punkte „ändern“, Teamnamen antippe
 
 **Einlauf:** Nach „Neues Spiel“ läuft auf dem Titelbild Applaus ohne Ende, wie beim Einlaufen in einer Fernsehshow, und, falls vorhanden, die Musik aus [musik/](musik/README.md). „Einlauf ausblenden“ am Pult blendet beides aus, bevor du sprichst. „Runde 1 starten“ tut das ebenfalls. Mit „Einlauf starten“ kommt er auf dem Titelbild jederzeit wieder.
 
-Applaus kommt außerdem von selbst: zu jedem Rundenanfang mit der Fanfare (bei doppelten und dreifachen Punkten, im Stechen und zum Finale großer Applaus), wenn ein Team den Topf bekommt, beim Endstand, wenn Spieler 1 fertig aufgedeckt ist, wenn Spieler 2 hereinkommt, und am Ende des Finales (bei „knapp vorbei“ etwas verhaltener). Beim Start von Runde 1 klingt der Einlauf-Applaus aus, während der Rundenapplaus einsetzt.
+Applaus kommt außerdem von selbst: zu jedem Rundenanfang mit der Fanfare (bei doppelten und dreifachen Punkten, im Stechen und zum Finale großer Applaus), kurz, wenn ein Team das Spielrecht bekommt, wenn ein Team den Topf bekommt, beim Endstand, wenn Spieler 1 fertig aufgedeckt ist, wenn Spieler 2 hereinkommt, und am Ende des Finales (bei „knapp vorbei“ etwas verhaltener). Beim Start von Runde 1 klingt der Einlauf-Applaus aus, während der Rundenapplaus einsetzt.
 
 ## Finale am Pult
 
@@ -58,6 +59,16 @@ Der Spielstand liegt auf dem iPad. Neuladen von Tafel oder Pult kostet nichts: B
 Die Fragen stehen in [fragen/satz1.json](fragen/satz1.json) (Spiel 1), [fragen/satz2.json](fragen/satz2.json) (Spiel 2) und [fragen/reserve.json](fragen/reserve.json) (12 Reservefragen): Frage, Spickzettel für den Moderator und Antworten mit Punkten und „zählt auch“-Begriffen. Alle zusammen zeigt [fragen.html](fragen.html), lesbar und zum Ausdrucken.
 
 Die Reservefragen dienen für „Frage tauschen“ und das Stechen. Spiel 1 nimmt sie von vorn, Spiel 2 von hinten. So wiederholt sich bei zwei Partien vor denselben Leuten keine Frage.
+
+## Eigene Sounds
+
+Im [Soundeditor](sounds.html) lässt sich jeder Ton durch eine eigene Datei (MP3, M4A oder WAV) ersetzen und in der Lautstärke einstellen, auch stumm.
+
+- **Auf dem Gerät öffnen, das die Tafel zeigt**, am besten über „Sounds anpassen“ auf dem Startbild der Tafel. Das ist auf dem iPhone wichtig: Die App auf dem Home-Bildschirm und Safari haben getrennte Speicher.
+- Die Dateien liegen nur im Browser dieses Geräts und werden nicht hochgeladen.
+- Für ein zweites Gerät: „Sicherung speichern“, Datei übertragen, dort „Sicherung laden“.
+- „Standard“ stellt den eingebauten Ton wieder her. Lässt sich eine Datei nicht abspielen, kommt ebenfalls der eingebaute.
+- Am Pult steht unter „Einstellungen“, wie viele eigene Sounds die Tafel geladen hat.
 
 ## Buzz-Buzzer (Bonus)
 

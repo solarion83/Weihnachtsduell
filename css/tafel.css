@@ -899,6 +899,7 @@ html, body.tafel {
   color: var(--text);
   background: transparent;
 }
+.sounds-link { color: var(--muted); padding: 0.6em; }
 .start-btn {
   font-size: 32px;
   font-weight: 800;

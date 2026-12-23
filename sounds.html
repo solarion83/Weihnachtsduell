@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0b2e">
+  <meta name="robots" content="noindex">
+  <title>Soundeditor · Weihnachtsduell</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/sounds.css">
+  <script type="module" src="js/sounds-editor.js"></script>
+</head>
+<body class="snd">
+  <header class="snd-head">
+    <a href="tafel.html">← Zur Tafel</a>
+    <h1>Soundeditor</h1>
+    <p>Hier ersetzt du Töne durch eigene Dateien (MP3, M4A oder WAV) und stellst Lautstärken ein. <b>Öffne diese Seite auf dem Gerät, das die Tafel zeigt.</b> Die Dateien bleiben auf diesem Gerät und werden nicht hochgeladen.</p>
+  </header>
+
+  <div class="bar">
+    <button id="stopBtn" class="btn" type="button">■ Stopp</button>
+    <button id="exportBtn" class="btn" type="button">Sicherung speichern</button>
+    <button id="importBtn" class="btn" type="button">Sicherung laden</button>
+    <button id="resetBtn" class="btn ghost" type="button">Alles auf Standard</button>
+  </div>
+  <p id="msg" class="msg" role="status" aria-live="polite"></p>
+
+  <main id="list"></main>
+
+  <p class="hint">Für ein zweites Gerät: hier „Sicherung speichern“, die Datei zum Beispiel per AirDrop schicken und dort „Sicherung laden“. Heb die Sicherung auf, denn beim Löschen der Browserdaten verschwinden auch die eigenen Sounds.</p>
+  <p id="foot" class="hint"></p>
+
+  <input id="fileInput" type="file" accept="audio/*,.mp3,.m4a,.wav" hidden>
+  <input id="backupInput" type="file" accept="application/json,.json" hidden>
+</body>
+</html>

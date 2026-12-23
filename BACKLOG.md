@@ -5,7 +5,7 @@ Ideen für spätere Ausbaustufen, nach dem ersten Spiel am 25.12.2026. Der Zeitp
 ## Editor im Spiel
 
 - [ ] **Fragen bearbeiten** in der App: Frage, Spickzettel, Antworten, Punkte und „zählt auch“-Begriffe anlegen und ändern, ohne Claude.
-- [ ] **Eigene Sounds** im Editor: eigene Audiodateien hochladen und den Ereignissen zuordnen (Richtig, Falsch, Buzzer, Tusch, Soundboard usw.). Die eingebauten Töne bleiben als Standard.
+- [x] **Eigene Sounds** (23.12.): [sounds.html](sounds.html), eigene Audiodateien und Lautstärke je Ereignis. Die eingebauten Töne bleiben als Standard. Offen: Dateien im Editor schneiden.
 - [ ] **Farbthemes** im Editor: Farben für Hintergrund, Antwortfelder, Glühbirnen und die beiden Teams wählen, als fertige Themes und frei einstellbar.
 
 ## Musik

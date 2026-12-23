@@ -3,7 +3,7 @@
  * Sie kennt keine Lösungen, nur aufgedeckte Antworten.
  */
 import { createBoardLink, randomCode, isValidCode } from './sync.js';
-import { unlockAudio, audioState, play, SFX, startWalkIn, stopWalkIn, walkInRunning, musicState } from './sound.js';
+import { unlockAudio, audioState, play, SFX, startWalkIn, stopWalkIn, walkInRunning, musicState, customCount } from './sound.js';
 import { keepScreenOn, wakeLockActive, tryFullscreen, deviceLabel } from './device.js';
 import { VERSION } from './version.js';
 import { createBuzzers, loadTeams, RED } from './buzz.js';
@@ -176,6 +176,7 @@ function sendInfo() {
       dpr: window.devicePixelRatio,
       audio: audioState(),
       music: musicState(),
+      ownSounds: customCount(),
       wake: wakeLockActive(),
       buzzers: buzzers ? buzzers.count : null,
       version: VERSION,
