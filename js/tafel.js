@@ -3,7 +3,7 @@
  * Sie kennt keine Lösungen, nur aufgedeckte Antworten.
  */
 import { createBoardLink, randomCode, isValidCode } from './sync.js';
-import { unlockAudio, audioState, play, SFX, startWalkIn, stopWalkIn, walkInRunning, musicState, customCount } from './sound.js';
+import { unlockAudio, audioState, play, SFX, startWalkIn, stopWalkIn, walkInRunning, musicState, customCount, soundLength } from './sound.js';
 import { keepScreenOn, wakeLockActive, tryFullscreen, deviceLabel } from './device.js';
 import { VERSION } from './version.js';
 import { createBuzzers, loadTeams, RED } from './buzz.js';
@@ -106,6 +106,52 @@ function fitQuestion(el) {
     size -= 2;
     el.style.fontSize = `${size}px`;
   }
+}
+
+/* ---------- Antwort Buchstabe für Buchstabe aufbauen ---------- */
+
+/*
+ * Eine richtige Antwort baut sich von links nach rechts auf, solange der Ton „Richtig“
+ * klingt. Danach erscheinen ihre Punkte, und Topf und Punktestand zählen hoch.
+ */
+const DING_MS = 900; // hörbare Länge des eingebauten Tons
+const TYPE_MAX_MS = 10000;
+let typing = null; // { tile, ans, text, timer }
+
+const dingMs = () => Math.min(TYPE_MAX_MS, soundLength('ding', DING_MS));
+
+function typeAnswer(tile, ans, text) {
+  finishTyping();
+  const total = dingMs();
+  const letters = [...text];
+  const lead = Math.min(300, total * 0.2); // bis dahin ist das Feld umgedreht
+  const step = (total - lead) / letters.length;
+  ans.replaceChildren(...letters.map((ch, i) => {
+    const span = document.createElement('span');
+    span.className = 'letter';
+    span.style.animationDelay = `${Math.round(lead + i * step)}ms`;
+    span.textContent = ch;
+    return span;
+  }));
+  tile.classList.add('typing');
+  typing = { tile, ans, text, timer: setTimeout(() => { finishTyping(); drawNumbers(view, false); }, total) };
+}
+
+function finishTyping() {
+  if (!typing) return;
+  const { tile, ans, text, timer } = typing;
+  typing = null;
+  clearTimeout(timer);
+  ans.textContent = text;
+  tile.classList.remove('typing');
+}
+
+/** Punktestände und Topf; warten, solange sich eine Antwort noch aufbaut. */
+function drawNumbers(v, instant) {
+  if (typing) return;
+  ['teamA', 'teamB'].forEach((id, t) => animateNumber($(id).querySelector('.team-score'), v.teams[t].score, instant));
+  const r = v.round;
+  if (r) animateNumber($('pot'), r.phase === 'done' ? 0 : r.pot, instant);
 }
 
 function later(fn, ms) {
@@ -215,6 +261,7 @@ function render(v, replay) {
   renderTitle(v);
   syncWalkIn(v, instant);
   updateBuzzers(v);
+  if (v.screen !== 'round') finishTyping();
   if (v.screen === 'round' && v.round) renderRound(v, instant);
   if (v.screen === 'result') renderResult(v, instant);
   if (v.screen === 'finale' && v.finale) renderFinale(v, instant);
@@ -256,7 +303,6 @@ function renderTeams(v, instant) {
       nameEl.textContent = v.teams[t].name;
       fitWidth(nameEl, 54, 28);
     }
-    animateNumber(el.querySelector('.team-score'), v.teams[t].score, instant);
     let active = false;
     let stealing = false;
     if (r) {
@@ -317,7 +363,6 @@ function renderRound(v, instant) {
 
   setText($('roundLabel'), r.tiebreak ? 'Stechen' : `Runde ${r.number} von ${r.total}`);
   setText($('potMult'), r.mult > 1 ? `×${r.mult}` : '');
-  animateNumber($('pot'), r.phase === 'done' ? 0 : r.pot, instant);
 
   // Rundenansage
   const intro = r.phase === 'intro';
@@ -338,6 +383,7 @@ function renderRound(v, instant) {
 
   // Antwortfelder
   if (gridKey !== r.key) {
+    finishTyping();
     gridKey = r.key;
     buildGrid(r);
   }
@@ -345,6 +391,8 @@ function renderRound(v, instant) {
     const tile = $('grid').querySelector(`.tile[data-i="${i}"]`);
     if (!tile) return;
     const isOpen = !!a;
+    const fresh = isOpen && !tile.classList.contains('open');
+    if (typing && typing.tile === tile && (!isOpen || instant)) finishTyping();
     tile.classList.toggle('open', isOpen);
     tile.classList.toggle('rest', !!(a && a.rest));
     if (a) {
@@ -354,8 +402,10 @@ function renderRound(v, instant) {
         fitText(ans, 66, 36);
       }
       setText(tile.querySelector('.pts'), String(a.points));
+      if (fresh && !a.rest && !instant) typeAnswer(tile, ans, a.text);
     }
   });
+  drawNumbers(v, instant);
 
   // Fehler und Phase
   const showStrikes = r.phase === 'play' || r.phase === 'steal';
@@ -473,7 +523,11 @@ function fireCue(cue) {
   // Laufende Effekte vom letzten Ereignis abbrechen
   while (timers.length) clearTimeout(timers.pop());
 
-  for (const [name, delay] of cue.sounds || []) later(() => play(name), delay);
+  // Ist der Ton „Richtig“ länger als der eingebaute, warten Tusch, Applaus und Banner auf ihn
+  const sounds = cue.sounds || [];
+  const wait = sounds.some(([name, delay]) => name === 'ding' && !delay) ? Math.max(0, dingMs() - DING_MS) : 0;
+  const shifted = (delay) => (delay ? delay + wait : 0);
+  for (const [name, delay] of sounds) later(() => play(name), shifted(delay));
 
   if (cue.flash) {
     const x = $('bigX');
@@ -491,7 +545,7 @@ function fireCue(cue) {
       fitWidth(banner, 120, 56);
       void banner.offsetWidth;
       banner.classList.add('show');
-    }, cue.bannerDelay || 0);
+    }, shifted(cue.bannerDelay));
   }
 
   if (cue.confetti) confetti();

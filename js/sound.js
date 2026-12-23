@@ -1019,6 +1019,28 @@ export async function reloadCustomSounds() {
   if (seq === reloadSeq) customs = next;
 }
 
+const lengths = new WeakMap(); // AudioBuffer → hörbare Länge in Sekunden
+
+/** Hörbare Länge einer Datei: Stille am Ende zählt nicht mit. */
+function audibleLength(buffer) {
+  if (lengths.has(buffer)) return lengths.get(buffer);
+  const chans = [];
+  for (let c = 0; c < buffer.numberOfChannels; c++) chans.push(buffer.getChannelData(c));
+  let peak = 0;
+  for (const d of chans) for (let n = 0; n < d.length; n++) peak = Math.max(peak, Math.abs(d[n]));
+  let end = buffer.length - 1;
+  while (end > 0 && chans.every((d) => Math.abs(d[end]) <= peak * 0.02)) end -= 1;
+  const sec = peak > 0 ? (end + 1) / buffer.sampleRate : 0;
+  lengths.set(buffer, sec);
+  return sec;
+}
+
+/** Wie lange die eigene Datei zu hören ist (ms), sonst fallback. */
+export function soundLength(name, fallback) {
+  const buffer = customBuffer(name);
+  return buffer && volumeOf(name) > 0 ? audibleLength(buffer) * 1000 : fallback;
+}
+
 function playBuffer(name, buffer) {
   const t = ctx.currentTime;
   const before = filesPlaying[name];

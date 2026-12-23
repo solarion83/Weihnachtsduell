@@ -67,6 +67,7 @@ Im [Soundeditor](sounds.html) lässt sich jeder Ton durch eine eigene Datei (MP3
 - **Auf dem Gerät öffnen, das die Tafel zeigt**, am besten über „Sounds anpassen“ auf dem Startbild der Tafel. Das ist auf dem iPhone wichtig: Die App auf dem Home-Bildschirm und Safari haben getrennte Speicher.
 - Die Dateien liegen nur im Browser dieses Geräts und werden nicht hochgeladen.
 - Für ein zweites Gerät: „Sicherung speichern“, Datei übertragen, dort „Sicherung laden“.
+- Eine richtige Antwort baut sich auf der Tafel von links nach rechts auf, solange der Ton „Richtig“ klingt (höchstens 10 Sekunden, Stille am Dateiende zählt nicht). Erst danach kommen Punkte, Tusch und Applaus.
 - „Standard“ stellt den eingebauten Ton wieder her. Lässt sich eine Datei nicht abspielen, kommt ebenfalls der eingebaute.
 - Am Pult steht unter „Einstellungen“, wie viele eigene Sounds die Tafel geladen hat.
 
